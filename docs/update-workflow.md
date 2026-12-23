@@ -74,15 +74,19 @@ Rust 通过 server/Makefile 串行执行 make verify、make lab-build、make doc
 
 ## Git 提交与推送顺序
 
-由于 `server` 和 `android` 是独立 Git 子模块，提交时先子模块、后主仓库。仅在明确授权推送时执行下列 push。
+在对应的子模块中先提交改动和更新记录。获得推送授权后，按下表推送有改动的分支。主仓库最后推送，确保新检出的子模块提交在远端可用。
 
-1. **有改动的子模块先提交推送**：
-   - `git -C server add ... && git -C server commit -m "..." && git -C server push origin rust`
-   - `git -C android add ... && git -C android commit -m "..." && git -C android push origin rust`
-2. **主仓库更新记录、CHANGELOG 与子模块指针**：
-   - 在根目录 `CHANGELOG.md` 的 `## [Unreleased]` 补充一条对应 `### Features` / `### Bug Fixes` / `### Docs` 记录。
-   - `git add CHANGELOG.md server android ... && git commit -m "..." && git push origin main`
-3. **Android 正式发布** 使用下面的流程。先提交 Android 子模块源码、更新 Android 和主仓库的更新记录。确认当前 Android 分支为 rust，远端分支没有本地缺少的提交，gh 已登录且有发布权限。
+| 目录 | 分支 | 推送命令 |
+| --- | --- | --- |
+| server | rust | `git -C server push origin rust` |
+| android | rust | `git -C android push origin rust` |
+| ios | main | `git -C ios push origin main` |
+
+在根目录更新 `CHANGELOG.md` 的 `## [Unreleased]`，提交对应子模块指针与文档。运行 `./scripts/check` 后执行 `git push origin main`。常规源码推送不会创建 Android 正式版。
+
+## Android 正式发布
+
+先提交 Android 子模块源码、更新 Android 和主仓库的更新记录。确认当前 Android 分支为 rust，远端分支没有本地缺少的提交，gh 已登录且有发布权限。
 
 ```bash
 ./scripts/pack --dry-run

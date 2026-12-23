@@ -1,14 +1,16 @@
 # Docklet
 
-<img src="assets/docklet.svg" width="108" alt="Docklet">
+在手机上跟进电脑里的 AI 任务。打开已配对的工作站，查看代码改动，决定是否允许执行命令，再读测试报告或播放录屏。任务在电脑上运行。
 
-用手机管理电脑上的 AI 会话、工作区和终端。Bridge 在电脑上运行，Relay 连接手机与已配对的电脑。Android、iOS 和服务端在这里共同维护，构建与发布不依赖 Neovim 插件仓库。
+[![Docklet 演示，查看代码、审批测试命令、阅读报告和播放录屏](assets/docklet.webp)](https://github.com/DDGRCF/docklet/raw/refs/heads/main/assets/docklet.mp4)
 
-| 子模块 | 开发分支 | 说明 |
-| --- | --- | --- |
-| [android](android) | rust | Android 应用、测试和协议副本 |
-| [ios](ios) | main | iPhone、iPad 应用及 Rust 通信层 |
-| [server](server) | rust | Bridge、Relay、协议定义与部署工具 |
+[观看或下载宣传片](https://github.com/DDGRCF/docklet/raw/refs/heads/main/assets/docklet.mp4) · 25 秒 · 1080p · 中文字幕 · Android 离线示例
+
+## 从这里开始
+
+- **Android** 可从[发布页](https://github.com/DDGRCF/sidekick.android/releases)下载已发布的版本。开发分支的功能可能尚未发布。
+- **iPhone 和 iPad** 见[客户端说明](https://github.com/DDGRCF/sidekick.ios/blob/main/README.md)，含离线示例和安装步骤。
+- **工作站** 运行 Bridge，管理 AI 会话、终端和文件。Relay 连接已配对的设备。参阅[连接与验证](https://github.com/DDGRCF/sidekick.server/blob/rust/docs/verification.md)及[运行方式](docs/remote-sync-design.md)。
 
 ## Android 会话工程
 
@@ -16,14 +18,20 @@
 
 ## 本地开发
 
-主仓库使用 main 分支。首次迁移的提交仅在本机，当前可直接使用已有工作区。若需另建本地副本，在本仓库根目录执行以下命令，将最后一个参数换成目标目录。它从本机读取已提交版本，不会访问远程仓库。
+主仓库记录三个子模块的兼容版本。首次获取时一并检出子模块。
 
 ```bash
-git -c protocol.file.allow=always clone --recurse-submodules \
-  -c "submodule.android.url=$PWD/android" \
-  -c "submodule.ios.url=$PWD/ios" \
-  -c "submodule.server.url=$PWD/server" . /tmp/docklet-copy
+git clone --recurse-submodules https://github.com/DDGRCF/docklet.git
+cd docklet
 ```
+
+已有副本更新主仓库后，运行 `git submodule update --init --recursive` 同步对应版本。
+
+| 子模块 | 开发分支 | 说明 |
+| --- | --- | --- |
+| [android](android) | rust | Android 应用、测试和协议副本 |
+| [ios](ios) | main | iPhone、iPad 应用及 Rust 通信层 |
+| [server](server) | rust | Bridge、Relay、协议定义与部署工具 |
 
 运行 `./scripts/check` 比对三端协议，检查模块边界、Android 图标和更新发布流程。脚本测试包含模拟故障和回滚，结束时应显示通过。构建需要对应平台的开发环境，iOS 使用 macOS 和 Xcode。
 
@@ -35,11 +43,11 @@ git -c protocol.file.allow=always clone --recurse-submodules \
 
 `./scripts/pack` 默认向现有 Android 仓库发布。完整步骤见[更新与发布](docs/update-workflow.md)。应用包名、签名、协议字段、服务名和现有子仓库地址沿用原值，保证升级兼容。
 
-远程 CI 运行同一套 `./scripts/check`。推送主仓库前应先同步子模块提交。如果子仓库为私有，在主仓库设置有源码只读权限的 `DOCKLET_READ_TOKEN`。
+远程 CI 运行同一套 `./scripts/check`。推送主仓库前先同步子模块提交。
 
 ## 工程入口
 
-- [远程同步和编辑器兼容边界](docs/remote-sync-design.md)
+- [远程同步设计](docs/remote-sync-design.md)
 - [Bridge Skills](skills/README.md)
 - [图标源文件](assets/docklet.svg) · `./scripts/icons --ios` 同步双端资源
 - [更新记录](CHANGELOG.md)

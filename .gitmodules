@@ -1,10 +1,10 @@
 [submodule "android"]
 	path = android
-	url = git@github.com:DDGRCF/sidekick.android.git
+	url = https://github.com/DDGRCF/sidekick.android.git
 	branch = rust
 [submodule "ios"]
 	path = ios
-	url = git@github.com:DDGRCF/sidekick.ios.git
+	url = https://github.com/DDGRCF/sidekick.ios.git
 	branch = main
 [submodule "server"]
 	path = server
