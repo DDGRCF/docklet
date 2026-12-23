@@ -20,3 +20,7 @@ reject 'import androidx\.compose\.|\bSessionViewModel\b' "$android"/vm/session/*
 reject 'crate::(bridge|local_rpc|relay|runtime)::' "$rust"/session.rs "$rust"/{session,store}/*.rs
 reject 'crate::(bridge|runtime|local_rpc)::' "$rust"/{auth,relay}/*.rs "$rust"/auth/handlers/*.rs
 reject '\bblock_on\b' "$rust"/store/{audit,devices,grants,refresh,users}.rs
+# 平台细节只允许出现在平台实现中。
+reject 'process_dir\(|/proc/|join\("(fd|task|children)"\)' "$rust"/bridge/proc_conv.rs "$rust"/state/mod.rs
+reject 'target_os|setsid|openpt\(' "$rust"/bridge/pty_stream.rs
+reject 'GStreamer|PipeWire|Linux Bridge|"(nvenc|valp|va-system)"' "$rust"/bridge/remote_handler/preview.rs

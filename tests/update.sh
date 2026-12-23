@@ -52,6 +52,7 @@ done
 # Test orchestration in a fixture. Reject all unexpected host operations.
 mkdir -p "$tmp"/{bin,scripts/lib,android/scripts,server/deploy}
 cp scripts/update "$tmp/scripts/"
+cp scripts/lib/bridge-linux "$tmp/scripts/lib/"
 cat >"$tmp/bin/record" <<'SH'
 #!/usr/bin/env bash
 set -eu
@@ -59,6 +60,7 @@ name=${0##*/}
 echo "$name${*:+ $*}" >>"$HOME/actions"
 case "$name" in
   make|docker|check-boundaries|sync-proto.sh|test-release.sh|icons) ;;
+  systemctl|systemd-run) [[ ${MOCK_BRIDGE:-0} == 1 ]] ;;
   android-build)
     if [[ ${FAIL_ANDROID:-0} == 1 ]]; then exit 27; fi
     mkdir -p app/build/outputs/apk/debug
@@ -89,4 +91,22 @@ diff -u "$tmp/expected" "$tmp/actions"
 : >"$tmp/actions"
 if FAIL_ANDROID=1 "$tmp/scripts/update" all --focused --offline >/dev/null; then exit 1; else [[ $? == 27 ]]; fi
 diff -u "$tmp/expected" "$tmp/actions"
+# 仅在临时目录模拟 Linux 延迟切换，验证不会触发 Relay 操作。
+mkdir -p "$tmp/server/target/release"
+printf candidate >"$tmp/server/target/release/sidekick-bridge"
+: >"$tmp/actions"
+MOCK_BRIDGE=1 "$tmp/scripts/update" bridge --skip-tests --bridge-delay 5 >/dev/null
+grep -Fxq 'systemctl --user is-active --quiet oms-v3-bridge' "$tmp/actions"
+grep -Eq '^systemd-run --user .*--on-active=5s .*switch-service bridge ' "$tmp/actions"
+[[ $(cat "$exe") == old ]]
+if grep -Eq '^(ssh|scp) ' "$tmp/actions"; then exit 1; fi
+# 不支持的主机必须在构建或操作服务之前退出。
+printf '#!/bin/sh\necho Darwin\n' > "$tmp/bin/uname"
+chmod +x "$tmp/bin/uname"
+: >"$tmp/actions"
+for target in bridge relay server all; do
+  if "$tmp/scripts/update" "$target" --build-only >"$tmp/platform" 2>&1; then exit 1; else [[ $? == 2 ]]; fi
+  if [[ "$target" == bridge ]]; then grep -q Bridge "$tmp/platform"; else grep -q Relay "$tmp/platform"; fi
+done
+[[ ! -s "$tmp/actions" ]]
 echo "Update checks passed"

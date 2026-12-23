@@ -1,0 +1,23 @@
+# Linux Bridge 用户服务。仅由 scripts/update 在参数校验完成后加载。
+update_bridge() {
+  local dir="$HOME/.local/lib/oms-v3"
+  local binary="$REPO_ROOT/server/target/release/sidekick-bridge"
+  local staged digest previous unit
+  digest=$(sha256sum "$binary")
+  previous=$(sha256sum "$dir/sidekick-bridge")
+  systemctl --user is-active --quiet oms-v3-bridge
+  staged=$(mktemp "$dir/.sidekick-bridge.XXXXXXXX")
+  unit="oms-switch-${staged##*.}"
+  local -a command=(systemd-run --user --unit="$unit" --property=Type=exec)
+  if (( BRIDGE_DELAY )); then
+    command+=(--on-active="${BRIDGE_DELAY}s" --timer-property=AccuracySec=1s)
+  else
+    command+=(--wait)
+  fi
+  if ! install -m700 "$binary" "$staged" ||
+     ! "${command[@]}" /bin/bash "$REPO_ROOT/scripts/lib/switch-service" bridge "$staged" "${digest%% *}" "${previous%% *}"; then
+    rm -f -- "$staged"
+    return 1
+  fi
+  if (( BRIDGE_DELAY )); then log "Scheduled in ${BRIDGE_DELAY}s. Check journalctl --user -u $unit.service"; fi
+}

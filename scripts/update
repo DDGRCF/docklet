@@ -19,7 +19,7 @@ usage() {
 Usage: ./scripts/update <relay|bridge|server|android|all> [options]
 
 Targets:
-  relay     Build Rust sidekick-relay and atomic-deploy to jdserver
+  relay     Build Linux sidekick-relay and atomic-deploy to jdserver
   bridge    Build sidekick-bridge and restart local user systemd daemon
   server    Update both relay and bridge (runs Rust verification at most once)
   android   Verify proto/UI, run Gradle test + assemble APK (debug by default), and install via ADB
@@ -138,29 +138,6 @@ update_relay() {
     return 1
   fi
   ssh "$HOST" "bash -s -- relay '$staged' '${digest%% *}'" < "$REPO_ROOT/scripts/lib/switch-service"
-}
-
-update_bridge() {
-  local dir="$HOME/.local/lib/oms-v3"
-  local binary="$REPO_ROOT/server/target/release/sidekick-bridge"
-  local staged digest previous unit
-  digest=$(sha256sum "$binary")
-  previous=$(sha256sum "$dir/sidekick-bridge")
-  systemctl --user is-active --quiet oms-v3-bridge
-  staged=$(mktemp "$dir/.sidekick-bridge.XXXXXXXX")
-  unit="oms-switch-${staged##*.}"
-  local -a command=(systemd-run --user --unit="$unit" --property=Type=exec)
-  if (( BRIDGE_DELAY )); then
-    command+=(--on-active="${BRIDGE_DELAY}s" --timer-property=AccuracySec=1s)
-  else
-    command+=(--wait)
-  fi
-  if ! install -m700 "$binary" "$staged" ||
-     ! "${command[@]}" /bin/bash "$REPO_ROOT/scripts/lib/switch-service" bridge "$staged" "${digest%% *}" "${previous%% *}"; then
-    rm -f -- "$staged"
-    return 1
-  fi
-  if (( BRIDGE_DELAY )); then log "Scheduled in ${BRIDGE_DELAY}s. Check journalctl --user -u $unit.service"; fi
 }
 
 find_jdk() {
@@ -311,6 +288,23 @@ install_android() {
   if [[ "$BUILD_VARIANT" == debug ]]; then package+=.debug; fi
   "$adb_bin" -t "$tid" shell dumpsys package "$package" | grep -E 'versionCode|versionName|lastUpdateTime' | head -n 5 || true
 }
+
+# Relay 仅支持 Linux。其他平台接入 Bridge 时单独选择构建和服务管理实现。
+if [[ "$TARGET" != android ]]; then
+  case "$(uname -s)" in
+    Linux)
+      if [[ "$TARGET" != relay ]] && (( ! BUILD_ONLY )); then
+        source "$REPO_ROOT/scripts/lib/bridge-linux"
+      fi ;;
+    *)
+      if [[ "$TARGET" == bridge ]]; then
+        echo "当前 Bridge 构建和服务管理仅支持 Linux" >&2
+      else
+        echo "Relay 仅支持 Linux" >&2
+      fi
+      exit 2 ;;
+  esac
+fi
 
 # Serialize heavy builds and validate all requested artifacts before changing services.
 exec 9<"$REPO_ROOT"

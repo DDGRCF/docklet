@@ -32,6 +32,6 @@ Bridge 负责原生 Agent 的启动、停止及恢复。默认数据目录为 `$
 
 ## Bridge 平台适配
 
-Linux 基础会话与桌面投屏分开构建。Ubuntu 22.04 和 24.04 的基础容器检查见[验证手册](../server/docs/verification.md)。AMD 显卡沿用 VA-API，优先硬件缩放，缺少可用的后处理器时可尝试 CPU 转色后硬编。驱动无可用 H.264 编码时仍需 VP8 插件。
+Relay 只支持 Linux。Bridge 基础会话可单独启用，也可在 Linux 构建时加上桌面投屏。Ubuntu 22.04 和 24.04 的基础容器检查见[验证手册](../server/docs/verification.md)。AMD 输出优先尝试 VA-API，优先硬件缩放，缺少可用的后处理器时可尝试 CPU 转色后硬编。硬编预热失败时，在发送协商信息前可沿用本次授权尝试一次 VP8。
 
 macOS 尚在适配中。先验证基础编译、配对和独立会话恢复，再接入 launchd、控制终端、屏幕授权和硬编。客户端按 Bridge 握手能力显示可用功能。详见[平台边界](../server/docs/design-v3.md)。
