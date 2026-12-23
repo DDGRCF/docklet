@@ -4,6 +4,10 @@
 
 会话列表使用 Bridge 的标题、最近回复预览和活动状态。Room 8 保留原有消息和历史，新增 lastReplyPreview，移除端侧推理缓存。远端 Agent 的模型选择和上下文压缩不受影响。
 
+会话和历史按电脑、工具和对话 ID 匹配。两页的列表、搜索和关联弹层优先显示有效的实时标题。实时标题为空、只有工具名或仍是默认的工具名加目录时，优先显示历史标题。此规则只影响显示和搜索，不会写回历史记录。会话结束后以历史记录为准。
+
+存在关联的子任务或派生会话时，点数量可在会话页和历史页打开同一个关联列表。会话页使用已同步的历史关系，不额外请求历史。只有收到关联子任务正在工作的状态时，数量旁才显示绿点。最右边的状态只代表主会话。
+
 投屏组件、字体和应用更新显示已传输大小。已知总大小时显示百分比和进度条，未知时显示动态进度条。
 
 ## 2026-12-23　工程菜单与运行状态
@@ -228,7 +232,7 @@ App → Custom Tab: GET /auth/github/start?redirect_uri=sidekick://auth/callback
 
 ### 双主题视觉体系（Dark & Light）
 
-- **三档主题切换**：支持 `system`（默认跟随系统）/ `dark`（Obsidian `#0C0E12` 终端暗色工作台）/ `light`（Crisp Daylight `#FFFFFF` 亮色工作台），可在 `settings` 顶部分段切换并持久化于 `SecretStore`（退出登录后保留）。冷启动通过 `values/themes.xml` 与 `values-night/themes.xml` 匹配窗口背景色，避免闪白/闪黑。
+- **主题与语言** 在设置的「外观」中点按主题或语言行即可选取。主题支持跟随系统、深色和浅色，选择保存在 SecretStore。Android 13 起语言可选跟随系统、简体中文或 English，使用系统应用语言偏好。主界面处理语言和布局方向变更，更新文字并保留页面位置。更早的 Android 版本跟随系统语言。
 - **终端原生层次与 WCAG AA 对比度**：列表与分组采用 `0.5dp` hairline 分隔行与 Material 3 `PrimaryTabRow` / `PullToRefreshBox`（去除了多余卡片边框、装饰性圆角底块与无限呼吸圆点）；`SidekickExtendedColors` 统一管理 `#34D399`（Dark）/ `#047857`（Light）状态强调色、聊天气泡色、代码块色与快捷键键帽色；Tool 色板按深/浅底色分别满足 AA 对比度并映射于 `ui/Icons.kt`。
 - **高对比度终端画布与性能保障**：`Terminal` 视图在浅色主题下依然保持暗色终端画布（`#0B0E14` + 圆角边框容器）；图片缩略图/海报解码、QR 生成、附件元数据解析与长 scrollback（`>200` 行）ANSI 分块均在后台线程执行；交互控件满足最小 `48dp` 触控区与大字号 `defaultMinSize` 自适应布局。
 - **Edge-to-Edge 与键盘适配**：启用 `enableEdgeToEdge` 并随当前主题切换亮/暗状态栏及导航栏图标；`session` 底部输入栏适配 `imePadding()`。
@@ -241,7 +245,7 @@ App → Custom Tab: GET /auth/github/start?redirect_uri=sidekick://auth/callback
 | `bridge/{deviceId}` | `PrimaryTabRow`（"会话/全部历史"）+ `PullToRefreshBox` + 虚拟化 `StartSessionSheet` | `Subscribe(updated)` 实时改 `LIVE` 徽标 |
 | `session/{sid}` | 单行极简顶栏（`<-` + 工具文字锚点 + 无边框 `Chat / Terminal` 下划线切换 + `...`）与自动显隐标题/状态条；底部输入栏 | 见下 |
 | `pair` | 离线 ZXing 扫码（`TextureView` `COMPATIBLE` + 反色解码）+ 手输降级 + 返回前台权限刷新与系统设置跳转 | 全流程 ≤3 屏（Demo 演示模式同样进入真实 `PairContent`） |
-| `settings` | 外观主题（跟随系统/深色/浅色）、账号信息、TOTP 绑定、设备管理（标注本机/吊销）、登出 | 吊销 remote 设备立即生效；主题即时生效并持久化 |
+| `settings` | 主题与语言、账号信息、TOTP 绑定、设备管理（标注本机/吊销）、登出 | 吊销 remote 设备立即生效；主题即时生效并持久化 |
 
 `session/{sid}` 交互与输入栏：
 - **统一 Chat 单视图（已无 Terminal tab）**：会话页只有聊天流一个视图，不存在 `Chat / Terminal` Tab 行；终端输出不再以独立全屏视图呈现，仅在 `/` 命令补全面板的「终端实时 `>_`」PTY 直通模式内展示尾部若干行（用于交互式菜单选择）。顶栏为自适应极简样式：`<-`、工具名称点击锚点与溢出菜单；进入页面或切换 Tab 时完整标题、连接状态、`session_id` 与终端 `ANSI · N 行` 信息条自然展示 `2.4s` 后平滑收起，弹出键盘、点击对话/终端空白处或向下滚动阅读时自动收起键盘/弹窗与标题条；当手指向上回拉、断开连接、回到前台或点按顶栏工具锚点时自动唤出或固定原标题条，且各悬浮操作按钮统一降为 `1dp` 轻阴影与 `0.5dp` hairline 轮廓。
