@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ./scripts/check-boundaries
+python3 scripts/check-localizations.py
 ./android/scripts/sync-proto.sh --check
 cmp server/proto/sidekick/v1/remote.proto ios/Rust/proto/remote.proto
 ./scripts/icons --check

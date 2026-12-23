@@ -13,6 +13,10 @@
 - **Mac 开发预览** 面向 Apple Silicon 的菜单栏 Bridge 与投屏工作进程，尚待真机验收。见[构建和权限说明](macos/README.md)。
 - **工作站** 运行 Bridge，管理 AI 会话、终端和文件。Relay 连接已配对的设备。参阅[连接与验证](https://github.com/DDGRCF/sidekick.server/blob/rust/docs/verification.md)及[运行方式](docs/remote-sync-design.md)。
 
+## 界面语言
+
+Android、iPhone 和 iPad 默认跟随系统语言，支持简体中文和英文。Android 13 及以上可在 Docklet 的「设置 → 外观 → 语言」中切换，旧版 Android 跟随系统。iPhone 和 iPad 可在系统「设置 → App → Docklet → 语言」中选择。切换语言会保留工程名称、消息原文和终端输出。
+
 ## 给 Agent 安装 Skills
 
 需要让 Agent 在手机会话中发送报告、录屏或读取上传的附件时，参阅 [Docklet Bridge Skills 安装说明](skills/README.md)。四个 Skill 使用 `docklet-bridge` 系列名称。手机上传目录为 `.docklet/attachments/`，请同时更新 Bridge 和手机端。
