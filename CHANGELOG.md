@@ -3,12 +3,18 @@
 ## [Unreleased]
 
 ### Features
+- Android 工程长按和三点共用操作菜单，工具栏直接新建工程，移除全屏管理页。
+- 工程名称旁显示正在工作的会话数量，全部停止后自动隐藏。
 - Bridge 独立保存原生会话和终端目录，Neovim 改为按需启用，Android 断开编辑器后仍可浏览文件和 Git。
 - iOS 锁屏实时活动和演示工作区同步显示 Docklet。
 
 - 在独立主仓库管理 Android、iOS、Bridge 和 Relay，迁入构建、发布、更新脚本及配套测试。
 - Android 和 iOS 采用 Docklet 名称与浅底靛蓝图标，共用一份 SVG 源文件。
 
+### Bug Fixes
+- Android 等本机会话就绪后再定位工程，避免进入会话页或返回时工程从顶部滑回原位。
+
 ### Docs
+- 更新 Android 工程入口、运行状态和列表恢复说明。
 
 - 迁入远程同步文档与 Bridge Skills，归档旧版 Go 设计。
