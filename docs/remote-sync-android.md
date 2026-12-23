@@ -1,10 +1,10 @@
 # Docklet 远程同步 — Android 技术栈
 
-## Android 模型导入与下载进度
+## 会话信息和下载进度
 
-在「设置 → 端侧小模型」安装推理引擎并启用端侧功能。选中尚未安装的模型，点「导入模型」并选择匹配的 `.litertlm` 文件。保留原文件名以便识别。推理引擎只支持「下载并安装」。模型列表和详情页均可发起导入，成功后自动选中该模型。
+会话列表使用 Bridge 的标题、最近回复预览和活动状态。Room 8 保留原有消息和历史，新增 lastReplyPreview，移除端侧推理缓存。远端 Agent 的模型选择和上下文压缩不受影响。
 
-模型、引擎、字体和应用更新显示已传输大小。已知总大小时显示百分比和进度条，未知时显示动态进度条。取消模型导入会清理临时文件，原始文件不变。
+投屏组件、字体和应用更新显示已传输大小。已知总大小时显示百分比和进度条，未知时显示动态进度条。
 
 ## 2026-12-23　工程菜单与运行状态
 
@@ -49,10 +49,6 @@
 ## 2026-12-22　历史查找与返回定位
 
 历史页在返回时保留搜索词、筛选、会话标识和行偏移，短时高亮原记录；只在主动改条件时回到顶部。最近查看按电脑独立保存至多 50 个会话标识，和更新时间分开。可组合工程、工作目录、工具及本地日历日期，长列表可按日期拖动。正文搜索仅限本机已同步的用户和助手文本，按会话显示最新匹配摘要，排除工具、思考及隐藏会话，点按定位到原消息所在轮次。切换搜索应取消旧查询。验收包括返回后重排、归档隔离、零命中、深层消息、跨日、窄屏和深浅色。
-
-## 2026-12-22　历史重置后的标题
-
-明确会话的前台概要缺少有效用户请求时，按原会话锚点最多向前取三页，每页 96 条，找到主题依据立即停止。只解码末尾和用户请求。打开已缓存的无标题概要时，仅用已覆盖消息校验和补齐主题，不重复推理，不覆盖后续请求或刚更新的缓存。后台不主动翻页。
 
 ## 2026-12-22　远程控制启动与候选校验
 
@@ -133,7 +129,6 @@ v5 只接收第一条视频媒体的候选，必须从该段读取唯一非空 M
 | Noise | `org.bouncycastle:bcprov-jdk18on` + 纯 Kotlin 状态机 | **1.87** | 见 §4，已通过 `flynn/noise` `interop_vectors.json` 字节级互操作验证 |
 | JSON | `org.jetbrains.kotlinx:kotlinx-serialization-json` | 随 Kotlin 插件最新 | REST 响应、enroll 载荷 |
 | Markdown | `org.jetbrains:markdown` | **0.7.18**（10-15） | 只取 GFM AST（`GFMFlavourDescriptor` + `MarkdownParser`，`assertionsEnabled=false` 容错半流式输入），渲染仍是 `ui/MarkdownContent` 自研 Compose 层，见 `ui/MarkdownAst.kt`；换渲染库会丢掉现有字号/表格/代码卡规格，故不引入 |
-| 端侧 LLM | `com.google.ai.edge.litertlm:litertlm-android` | **0.20.0** | `:core:llm`；`MiniCPM5-2B` / `LFM3-1.7B` 本地推理，`AUTO` / `GPU` / `CPU` 三档后端，见 §10 |
 | 测试 | JUnit + Robolectric + Compose UI test | 最新 | `core/*` 纯 JVM 模块可脱离 Android 测 |
 
 ## 2. 模块布局
@@ -149,10 +144,9 @@ android/
 │   ├── noise/                 # Noise 握手 + transport（spike 后定实现）
 │   ├── relay/                 # REST client + WSS client + token 管理
 │   ├── store/                 # Room 3 实体/DAO、DataStore(tink 加密) 敏感项
-│   ├── llm/                   # LiteRT-LM 端侧推理封装（模型下载 / 加载 / 3 档后端）
 │   └── ansi/                  # ANSI SGR → AnnotatedString 解析器（纯 JVM）
 └── app/
-    ├── data/                  # Repository、会话订阅、LocalAiCoordinator（智能标题 / 会话摘要）
+    ├── data/                  # Repository、会话订阅
     ├── di/                    # Hilt modules
     ├── ui/                    # Compose screens + components
     ├── util/                  # 通用工具
@@ -163,9 +157,7 @@ android/
 ```
 
 `core/protocol`、`core/noise`、`core/ansi` 必须是**纯 Kotlin/JVM** 模块（无 Android 依赖），
-保证可 JUnit + Robolectric 单测，也方便拿 Go 端测试向量做互操作。`core/llm` 是 Android library
-（依赖 `com.google.ai.edge.litertlm:litertlm-android` 0.20.0），只在 `app` 层经
-`LocalAiCoordinator` 调用，`AUTO` / `GPU` / `CPU` 三档推理后端与低电量暂停均在这里实现。
+保证可 JUnit + Robolectric 单测，也方便拿 Go 端测试向量做互操作。
 
 ## 3. 协议与 proto 同步
 
@@ -322,8 +314,7 @@ data class HistoryEntity(bridgeId: String, convId: String, tool: String, cwd: St
 
 - 每次 WebSocket 连接单独管理工作站的解码和推送协程。原始帧队列每站 1024 项，解码后推送队列每站 256 项。整条连接共用 24 MiB 预算，按原始帧字节和解码后推送的序列化大小计费，不代表实际堆占用。超限结束连接，走重连、重新订阅和历史恢复。未持久化的临时事件不能保证恢复。
 - 首次读取已有缓存时，优先按完整轮次加载约 100 条。最多加载 200 条、4 MiB 消息 JSON，至少保留最新一条。超出窗口的阅读位置回到最近一页，向前翻页仍可继续读取。搜索、附件和引用跳转可主动展开全部本地记录。
-- 端侧推理无论成功、失败或取消均在释放互斥锁前恢复闲置卸载。内存压力到来时，等正在执行的推理结束再卸载。
-- Android 11 及以上将最近一次采样写入系统的进程退出记录。sk1 的 t 是采样时刻的 Unix 秒数，net 和 ws 表示网络与中继状态，llm 表示模型加载状态，heapMiB 和 nativeMiB 是 Java 堆与原生堆分配量，peakKiB 为队列采样峰值，full 标记进程是否发生过队列溢出，trim 为最近的内存回调级别。采样由事件触发，间隔至少两秒，系统可能没有保存最后一次变化。无正文、地址、会话标识和密钥。
+- Android 11 及以上将最近一次采样写入系统的进程退出记录。sk1 的 t 是采样时刻的 Unix 秒数，net 和 ws 表示网络与中继状态，heapMiB 和 nativeMiB 是 Java 堆与原生堆分配量，peakKiB 为队列采样峰值，full 标记进程是否发生过队列溢出，trim 为最近的内存回调级别。采样由事件触发，间隔至少两秒，系统可能没有保存最后一次变化。无正文、地址、会话标识和密钥。
 
 ### 后台资源与通知
 
@@ -355,8 +346,6 @@ data class HistoryEntity(bridgeId: String, convId: String, tool: String, cwd: St
 
 - **后台离线推送（已落地）**：除前台服务内的本地通知（`service/AgentEventNotifier.kt`：`回合完成` / `回合完成（静默）` / `审批与提问` / 实时工作状态四渠道，含内联 `RemoteInput` 快捷回复与快捷审批）外，现已支持零三方依赖的 **UnifiedPush 原生分发器协议**（ntfy / Sunup / NextPush）与 **ntfy HTTPS 主题 URL 直连**（见 `service/UnifiedPushManager.kt`、`service/UnifiedPushReceiver.kt`、`service/NtfySubscriber.kt`、`ui/OfflinePushSettings.kt`）。直连模式下应用自己订阅主题（`GET <topic>/json`，持久化 `since=` 游标，进程被杀后靠 ntfy 12 小时缓存补发；relay 隧道在线时暂停订阅以避免重复），**不要在 ntfy 客户端里重复订阅同一主题**，否则会收到两条。手机有活跃 WSS 时跳过远程推送以避免重复提醒；手机锁屏或后台被杀时，Relay 仅通过推送通道发送脱敏事件头（`kind`/`bridge_id`/`bridge_name`/`sid`/`tool`），聊天正文仍保持端到端加密。
 - **模块化代码组织**：`vm/` 拆分为 `SessionUiModels.kt` / `AuthViewModel.kt` / `HomeViewModel.kt` / `BridgeViewModel.kt` / `SessionViewModel.kt` / `PairAndSettingsViewModels.kt`；`ui/` 拆分为 `SessionScreen.kt` / `SessionHeader.kt` / `ChatTimeline.kt` / `SessionMediaDialogs.kt` / `MarkdownRenderer.kt` / `ChatComposer.kt` / `OfflinePushSettings.kt`。
-- **端侧 LLM（已落地）**：`:core:llm` + `LocalAiCoordinator` 接入 LiteRT-LM 0.20.0，支持目录内的四种模型、从本地导入或通过 Hugging Face / HF-Mirror 下载 `.litertlm`、`AUTO` / `GPU` / `CPU` 三档后端（`GPU` 失败不静默回退）、空闲自动卸载与低电量暂停；同一次推理生成智能标题和单会话概要。标题取自「主题」，用一句动词开头的短句概括当前任务，目标为 8 到 24 字。新标题限 48 个半角单位，非 ASCII 字符占两个单位。补充说明沿用前一条明确请求，明确缩小范围后排除无关对象。增量推理在分配上下文预算前剔除旧「主题」段，只保留概要正文。增量时催促或发布口令可沿用有效标题。2K、4K、8K 窗口的会话输入上限分别为 1500、2200、2400 字符，旧概要正文最多占三分之一且不超过 480 字符。生成中只展示概要正文，校验通过后同步显示标题。两者按相同消息序号一起写入 Room 的 session_ai_meta，旧结果不能覆盖新进展。自动更新在回复结束且消息稳定 1.5 秒后触发。系统内存紧张或扣除系统阈值和待加载的权重后可用空间不足 768 MiB 时跳过，后台推理结束立即卸载模型，手动推理沿用用户设置，有匹配缓存时合并新增进展。同一会话按顺序生成，只有模型匹配时才使用已保存的标题和概要。手动重新生成跳过旧概要和旧标题，等待在途增量完成后再独立推理。同模型的并发全量请求共享一次推理。切换模型后首次生成会覆盖该会话原有缓存。后台推理写入前在同一事务检查是否出现了更新的用户请求，有则放弃过时结果。增量刷新没有合格标题时，同模型、同会话沿用有效标题并保存新概要。手动全量重算遇到相同情况则保留原记录并提示。
-- **标题诊断** 在设置 → 诊断 → 会话诊断中复制最近记录，筛选 `[ai.summary]`。按进程内的 `key` 关联同一会话，用 `run` 区分请求。检查 `active` 是否复用任务、`model` 与 `stored` 是否一致、`firstReject` 首个淘汰原因，以及 `source` 最终取值（模型 MODEL、沿用 RETAINED、旧标题回退 PREVIOUS、用户请求 REQUEST、无标题 NONE）。不记录原文。
 - **历史恢复** 由 SessionRepository 持有。离开聊天页会取消页面等待，应用进程内的恢复与一次延迟重试继续执行。相同工作站、工具、对话和目录复用任务，恢复成功后通过 Room 更新会话列表。
 - **粘贴提醒** 仅在聊天页处于前台且窗口有焦点时检查 90 秒内的剪贴板元数据，过滤系统标记的敏感内容。首次聚焦空输入框可主动授权，忽略后可在设置单独开启截图提醒，通过媒体库查询最近的截图名称与相册。轻触提示后才读取文字或添加图片，输入、忽略或超时即收起。
 - agy 结构化历史已在 Go bridge 落地（`conversation_summaries.db` + `brain/<uuid>/.system_generated/logs/transcript.jsonl`），App 侧已切换为统一 Chat 单视图（Terminal tab 已删除）。

@@ -1,5 +1,9 @@
 # Docklet 远程同步
 
+## 会话列表
+
+Android 和 iOS 直接使用 Session.title、last_reply_preview 和 activity。标题和回复预览由 Bridge 随会话快照同步，历史页使用 HistoryEntry 的 title 和 preview。客户端不请求模型生成摘要，也不主动触发上下文压缩。
+
 手机经 Relay 连接已配对的电脑。Bridge 管理本机工具、工作区、终端和桌面授权。Android 与 iOS 共享同一份协议。构建和检查均从本仓库根目录启动，不需要安装 Neovim 插件。
 
 | 范围 | 入口 |

@@ -212,7 +212,6 @@ verify_apk() {
   fi
   grep '^package:' <<<"$info"
   sha256sum "$apk"
-  "$REPO_ROOT/scripts/lib/check-engine" "$apk" "$REPO_ROOT/android/app/build/outputs/engine/sidekick-engine.apk" "$tools"
   "$REPO_ROOT/scripts/lib/check-engine" "$apk" "$REPO_ROOT/android/app/build/outputs/engine/sidekick-video.apk" "$tools"
 }
 
