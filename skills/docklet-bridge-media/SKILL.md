@@ -1,5 +1,5 @@
 ---
-name: sidekick-bridge-media
+name: docklet-bridge-media
 description: 把文件发到用户手机（Docklet Bridge 媒体通道）——在回复里写路径即可，无需命令。Use when the user is remote and asks to see a screenshot, image, chart, recording, video, audio, APK, or any file you just produced. 关键词：发到手机、截图发我、发文件、发 APK。
 ---
 

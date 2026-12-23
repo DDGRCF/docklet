@@ -1,6 +1,6 @@
 ---
-name: sidekick-bridge
-description: Docklet Bridge 远程会话的媒体和附件入口。用户要求发截图、录屏、文档或安装包到手机，或消息中含有 @.sidekick/attachments/ 引用时使用。Use for file delivery and uploads in Docklet Bridge sessions.
+name: docklet-bridge
+description: Docklet Bridge 远程会话的媒体和附件入口。用户要求发截图、录屏、文档或安装包到手机，或消息中含有 @.docklet/attachments/ 引用时使用。Use for file delivery and uploads in Docklet Bridge sessions.
 ---
 
 # Docklet Bridge
@@ -9,9 +9,9 @@ Bridge 在电脑上管理远程会话。只要当前会话已由 Bridge 托管�
 
 ## 选择对应的 Skill
 
-- 用户要在手机上查看生成物时，使用 `sidekick-bridge-media`。要生成卡片，在助手正文中写 `![名称](file:///绝对路径)`。普通链接 `[名称](file:///绝对路径)` 供用户按需打开。
-- 用户消息末尾含 `@.sidekick/attachments/...` 时，使用 `sidekick-bridge-attachments`，按会话工作目录读取指定文件。
-- 文件没有出现在手机上或上传的附件打不开时，使用 `sidekick-bridge-doctor`。
+- 用户要在手机上查看生成物时，使用 `docklet-bridge-media`。要生成卡片，在助手正文中写 `![名称](file:///绝对路径)`。普通链接 `[名称](file:///绝对路径)` 供用户按需打开。
+- 用户消息末尾含 `@.docklet/attachments/...` 时，使用 `docklet-bridge-attachments`，按会话工作目录读取指定文件。
+- 文件没有出现在手机上或上传的附件打不开时，使用 `docklet-bridge-doctor`。
 
 ## 交付前检查
 

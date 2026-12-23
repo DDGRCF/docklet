@@ -110,4 +110,4 @@ scripts/lib/publish-android "$tag" "/tmp/sidekick-deploy/$tag" DDGRCF/sidekick.a
 
 正式版将四个 LiteRT arm64 库放在 config.litert 分包中。Gradle 从本次依赖图取出原生库，调用 Android SDK 的 aapt2、zipalign 和 apksigner 生成 sidekick-engine.apk。相同流程将 WebRTC arm64 原生库打入 config.webrtc 分包 sidekick-video.apk。用户首次从聊天托盘进入屏幕预览时可下载或导入视频分包。两个引擎独立安装，应用内更新只同步已安装的分包。Debug 和实验包保留内置引擎。
 
-用户只安装主 APK。需要本地推理时，在「设置 → 端侧小模型」下载同版本分包或导入配套文件，允许当前应用发起安装并确认系统提示。引擎文件不可单独点击安装。主包校验文件大小和摘要后，通过 PackageInstaller 的 MODE_INHERIT_EXISTING 提交，系统校验版本和签名。从 0.3.28 起，正式包在进入前台时检查 GitHub Releases，进程内成功检查间隔为 6 小时，设置可手动检查。正式版只提示更新的正式版，RC 也接收更新的候选版。用户确认下载后，已安装引擎的设备将同时下载主包和匹配的引擎，校验后在同一个安装会话中更新。手动覆盖主包后如果引擎缺失，需要重新安装对应版本。模型权重独立存放。项目发布流程测试可运行 bash tests/update.sh 和 bash tests/release.sh。
+用户只安装主 APK。需要本地推理时，在「设置 → 端侧小模型」在线下载同版本推理引擎分包，允许当前应用发起安装并确认系统提示。引擎文件不可单独点击安装。主包校验文件大小和摘要后，通过 PackageInstaller 的 MODE_INHERIT_EXISTING 提交，系统校验版本和签名。从 0.3.28 起，正式包在进入前台时检查 GitHub Releases，进程内成功检查间隔为 6 小时，设置可手动检查。正式版只提示更新的正式版，RC 也接收更新的候选版。用户确认下载后，已安装引擎的设备将同时下载主包和匹配的引擎，校验后在同一个安装会话中更新。手动覆盖主包后如果引擎缺失，需要重新安装对应版本。模型权重独立存放。项目发布流程测试可运行 bash tests/update.sh 和 bash tests/release.sh。

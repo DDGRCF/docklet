@@ -1,6 +1,6 @@
 ---
-name: sidekick-bridge-doctor
-description: 排查「文件没有出现在用户手机上」或「手机上传的附件读不到」——按固定顺序检查会话托管、路径、白名单、大小、扩展名。Use when a media file you referenced in a reply did not show up on the user's phone in a Docklet Bridge session, or when an `@.sidekick/attachments/...` path cannot be read. 关键词：没收到、没发过去、手机上看不到、附件丢了、发不出去。
+name: docklet-bridge-doctor
+description: 排查「文件没有出现在用户手机上」或「手机上传的附件读不到」——按固定顺序检查会话托管、路径、白名单、大小、扩展名。Use when a media file you referenced in a reply did not show up on the user's phone in a Docklet Bridge session, or when an `@.docklet/attachments/...` path cannot be read. 关键词：没收到、没发过去、手机上看不到、附件丢了、发不出去。
 ---
 
 # 排查媒体传输
@@ -19,7 +19,7 @@ description: 排查「文件没有出现在用户手机上」或「手机上传�
 
 ## B. 手机 → agent：附件读不到
 
-1. `ls -l <cwd>/.sidekick/attachments/`
+1. `ls -l <cwd>/.docklet/attachments/`
 2. `pwd` 确认 cwd 与用户会话一致。
 3. 0 字节 → 上传中断，让用户重发。
 4. 单个上传文件上限为 16 MiB，超过时请用户压缩或分拆。

@@ -1,6 +1,6 @@
 ---
-name: sidekick-bridge-attachments
-description: 读取用户从手机上传到会话的附件（图片、视频、音频、文档）——它们落在会话工作区的 `.sidekick/attachments/` 下。Use when a user message contains `@.sidekick/attachments/...` lines, or when the user says they uploaded / sent a file, photo, screenshot or recording from their phone in a Docklet Bridge session. 关键词：手机上传、附件、我发你的图、看看这张图、.sidekick/attachments。
+name: docklet-bridge-attachments
+description: 读取用户从手机上传到会话的附件（图片、视频、音频、文档）——它们落在会话工作区的 `.docklet/attachments/` 下。Use when a user message contains `@.docklet/attachments/...` lines, or when the user says they uploaded / sent a file, photo, screenshot or recording from their phone in a Docklet Bridge session. 关键词：手机上传、附件、我发你的图、看看这张图、.docklet/attachments。
 ---
 
 # 读取手机上传的附件
@@ -12,11 +12,11 @@ description: 读取用户从手机上传到会话的附件（图片、视频、�
 ```
 帮我看看这张截图
 
-@.sidekick/attachments/9f2c1ab4d7e35bc81103d2a9_screenshot.png
+@.docklet/attachments/9f2c1ab4d7e35bc81103d2a9_screenshot.png
 ```
 
-- 每行一个附件，格式 `@.sidekick/attachments/<sha256 前 24 位十六进制字符（兼容旧版 12 位）>_<安全文件名>`。
-- 路径相对于**会话的 cwd**。真实路径是 `<cwd>/.sidekick/attachments/<名字>`。
+- 每行一个附件，格式 `@.docklet/attachments/<sha256 前 24 位十六进制字符（兼容旧版 12 位）>_<安全文件名>`。
+- 路径相对于**会话的 cwd**。真实路径是 `<cwd>/.docklet/attachments/<名字>`。
 - 附件和文字可能在同一条消息里：先读附件，再回答文字部分。
 
 手机在实时和历史会话中将末尾独立成段的引用显示成附件卡片。读取文件时仍使用消息中的完整相对路径。
@@ -39,6 +39,6 @@ description: 读取用户从手机上传到会话的附件（图片、视频、�
 
 读不到时按顺序确认：
 
-1. `ls -l <cwd>/.sidekick/attachments/` —— 文件在不在、是不是 0 字节。
+1. `ls -l <cwd>/.docklet/attachments/` —— 文件在不在、是不是 0 字节。
 2. 你的会话 cwd 是否就是用户会话的 cwd（`pwd`）。
 3. 用户是否在上一条消息里才刚上传——上传和发消息之间有延迟时，文件可能还没落盘。

@@ -12,6 +12,8 @@
 
 修改协议后运行 `./android/scripts/sync-proto.sh`，同步 `ios/Rust/proto/remote.proto` 并核对各自编解码实现。运行 `./scripts/check` 检查三份定义和主仓库工具。
 
+手机上传只使用会话工作目录中的 `.docklet/attachments/`。Bridge 和客户端须配套更新。旧附件保留原位，历史旧路径按普通文本处理。
+
 ## 独立运行
 
 Bridge 负责原生 Agent 的启动、停止及恢复。默认数据目录为 `$XDG_DATA_HOME/sidekick-bridge`，未设置时使用 `~/.local/share/sidekick-bridge`。已有 `state_dir` 配置继续生效。新建终端由 Bridge 分配独立实例并按 SID 保存工作目录。原生会话绑定写入该目录下的 `runtime/`，不复制聊天正文。恢复内容仍来自对应 Agent 的历史文件。

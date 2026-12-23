@@ -14,11 +14,11 @@
 
 ## 给 Agent 安装 Skills
 
-需要让 Agent 在手机会话中发送报告、录屏或读取上传的附件时，参阅 [Docklet Bridge Skills 安装说明](skills/README.md)。现有四个 Skill 继续使用 `sidekick-bridge` 系列名称。
+需要让 Agent 在手机会话中发送报告、录屏或读取上传的附件时，参阅 [Docklet Bridge Skills 安装说明](skills/README.md)。四个 Skill 使用 `docklet-bridge` 系列名称。手机上传目录为 `.docklet/attachments/`，请同时更新 Bridge 和手机端。
 
 ## Android 会话工程
 
-点会话页右上角的文件夹加号新建工程，也可以把一条会话拖到另一条上成组。长按工程或点右侧三点，都可以改名、换色、管理对话或删除工程。删除工程会保留对话和历史。工程名旁的小转圈显示正在工作的会话数，折叠后也能看到。详见[工程菜单与运行状态](docs/remote-sync-android.md)。
+点右下角「＋」直接打开新建会话页，可在「所属工程」里选择或新建工程，也可以默认不加入工程。把一条会话拖到另一条上也能成组。长按工程或点右侧三点，都可以改名、换色、管理对话或删除工程。删除工程会保留对话和历史。工程名旁的绿点和数字显示正在工作的会话数，折叠后也能看到。详见[工程菜单与运行状态](docs/remote-sync-android.md)。
 
 ## 本地开发
 

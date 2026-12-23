@@ -6,6 +6,7 @@
 - Android 推理引擎仅提供在线安装，保留本地 .litertlm 模型和屏幕预览引擎的导入入口。
 - Android 0.3.64 右下角加号直接打开新建会话页，在「所属工程」中选择或新建工程。
 - Android 支持从系统文件管理器导入匹配的 .litertlm 模型，模型、引擎、字体、视频和应用更新共用下载进度条。
+- 四个 Bridge Skill 改用 docklet-bridge 系列名称，手机上传路径统一为 `.docklet/attachments/`，不再识别旧路径。
 - Android 0.3.63 新建会话时可选择或新建所属工程，Agent 或终端启动成功后自动归组。
 - Android 统一图标底座圆角并用绿点标记运行中的工程。
 - Android 发布标题和版本标签说明统一使用 Docklet，保留兼容的下载文件名。

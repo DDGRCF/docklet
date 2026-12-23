@@ -4,19 +4,19 @@
 
 | Skill | 用途 |
 | --- | --- |
-| [sidekick-bridge](sidekick-bridge/SKILL.md) | 判断当前会话能否使用附件功能 |
-| [sidekick-bridge-media](sidekick-bridge-media/SKILL.md) | 将本地文件显示为卡片，或提供按需下载的链接 |
-| [sidekick-bridge-attachments](sidekick-bridge-attachments/SKILL.md) | 读取消息中引用的手机上传文件 |
-| [sidekick-bridge-doctor](sidekick-bridge-doctor/SKILL.md) | 排查卡片缺失、文件过大或附件打不开 |
+| [docklet-bridge](docklet-bridge/SKILL.md) | 判断当前会话能否使用附件功能 |
+| [docklet-bridge-media](docklet-bridge-media/SKILL.md) | 将本地文件显示为卡片，或提供按需下载的链接 |
+| [docklet-bridge-attachments](docklet-bridge-attachments/SKILL.md) | 读取消息中引用的手机上传文件 |
+| [docklet-bridge-doctor](docklet-bridge-doctor/SKILL.md) | 排查卡片缺失、文件过大或附件打不开 |
 
 ## 安装
 
-使用 [Skills CLI](https://github.com/vercel-labs/skills) 从 Docklet 主仓库安装。在交互界面选择要使用的 Agent。保留 `sidekick-bridge` 系列名称，以兼容已有安装和跨 Skill 引用。
+使用 [Skills CLI](https://github.com/vercel-labs/skills) 从 Docklet 主仓库安装。在交互界面选择要使用的 Agent。旧版用户请先备份个人改动，移除旧版四个 Skill 后按新名称安装。
 
 ```bash
 npx skills add DDGRCF/docklet -g \
-  --skill sidekick-bridge --skill sidekick-bridge-media \
-  --skill sidekick-bridge-attachments --skill sidekick-bridge-doctor
+  --skill docklet-bridge --skill docklet-bridge-media \
+  --skill docklet-bridge-attachments --skill docklet-bridge-doctor
 ```
 
 只给 Codex 安装时，在命令末尾加 `-a codex`。如果已经检出本仓库，在仓库根目录把 `DDGRCF/docklet` 换成 `.`。去掉 `-g` 可改为项目级安装。
@@ -25,7 +25,7 @@ npx skills add DDGRCF/docklet -g \
 
 - 仓库中的维护位置为 `skills/<名称>/SKILL.md`。在仓库根目录运行 `npx skills add . --list` 可预览可安装项。
 - 运行 `npx skills list -g` 检查全局安装。Codex 的共享目录为 `~/.agents/skills/`，项目级目录为 `.agents/skills/`。
-- 如果之前从插件仓库安装，请用上面的 Docklet 命令重新安装。替换同名项前先保留个人修改。独立复制的文件不会随源码更新。
+- 如果之前从插件仓库安装，请用上面的 Docklet 命令重新安装。独立复制的文件不会随源码更新。
 
 ## 附件示例
 
@@ -36,7 +36,7 @@ npx skills add DDGRCF/docklet -g \
 [下载构建包](file:///tmp/build.apk)
 ```
 
-第一行请求生成附件卡片，第二行只提供下载链接。手机上传的附件按消息给出的 `@.sidekick/attachments/...` 路径读取，相对于会话工作目录。
+第一行请求生成附件卡片，第二行只提供下载链接。手机上传的附件按消息给出的 `@.docklet/attachments/...` 路径读取，相对于会话工作目录。
 
 ## 维护
 
