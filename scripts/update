@@ -20,7 +20,7 @@ Usage: ./scripts/update <relay|bridge|server|android|all> [options]
 
 Targets:
   relay     Build Linux sidekick-relay and atomic-deploy to jdserver
-  bridge    Build sidekick-bridge and restart local user systemd daemon
+  bridge    Build Bridge (macOS: --build-only), restart user service on Linux
   server    Update both relay and bridge (runs Rust verification at most once)
   android   Verify proto/UI, run Gradle test + assemble APK (debug by default), and install via ADB
   all       Run server + android
@@ -292,13 +292,20 @@ install_android() {
 # Relay 仅支持 Linux。其他平台接入 Bridge 时单独选择构建和服务管理实现。
 if [[ "$TARGET" != android ]]; then
   case "$(uname -s)" in
+    Darwin)
+      if [[ "$TARGET" != bridge ]]; then echo "Relay 仅支持 Linux" >&2; exit 2; fi
+      if (( ! BUILD_ONLY || SKIP_TESTS )); then
+        echo "macOS 仅支持 bridge --build-only 构建本地应用包" >&2
+        exit 2
+      fi
+      exec "$REPO_ROOT/macos/build" ;;
     Linux)
       if [[ "$TARGET" != relay ]] && (( ! BUILD_ONLY )); then
         source "$REPO_ROOT/scripts/lib/bridge-linux"
       fi ;;
     *)
       if [[ "$TARGET" == bridge ]]; then
-        echo "当前 Bridge 构建和服务管理仅支持 Linux" >&2
+        echo "当前平台没有 Bridge 构建入口" >&2
       else
         echo "Relay 仅支持 Linux" >&2
       fi

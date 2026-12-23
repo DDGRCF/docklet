@@ -104,9 +104,16 @@ if grep -Eq '^(ssh|scp) ' "$tmp/actions"; then exit 1; fi
 printf '#!/bin/sh\necho Darwin\n' > "$tmp/bin/uname"
 chmod +x "$tmp/bin/uname"
 : >"$tmp/actions"
-for target in bridge relay server all; do
+mkdir "$tmp/macos"
+printf '#!/bin/sh\necho mac-build >> "$HOME/actions"\n' > "$tmp/macos/build"
+chmod +x "$tmp/macos/build"
+"$tmp/scripts/update" bridge --build-only
+[[ $(cat "$tmp/actions") == mac-build ]]
+: >"$tmp/actions"
+if "$tmp/scripts/update" bridge >"$tmp/platform" 2>&1; then exit 1; else [[ $? == 2 ]]; fi
+for target in relay server all; do
   if "$tmp/scripts/update" "$target" --build-only >"$tmp/platform" 2>&1; then exit 1; else [[ $? == 2 ]]; fi
-  if [[ "$target" == bridge ]]; then grep -q Bridge "$tmp/platform"; else grep -q Relay "$tmp/platform"; fi
+  grep -q Relay "$tmp/platform"
 done
 [[ ! -s "$tmp/actions" ]]
 echo "Update checks passed"

@@ -2,7 +2,7 @@
 
 在主仓库根目录执行。主仓库和 ios 使用 main 分支，server、android 使用 rust 分支。日常验证、构建和部署统一用 `./scripts/update`。生成签名包不会修改版本、创建标签或对外发布。Android 默认使用 `./scripts/pack` 发布到 GitHub，内部调用 `./scripts/release`。两者与 App 内更新 Agent CLI 的功能各自独立。
 
-Relay 仅支持 Linux。当前 Linux 构建机仍联合验证两个 Rust 程序，只有请求的服务会被切换。Bridge 的 systemd 调度在 `scripts/lib/bridge-linux` 中。其他宿主在执行 Rust 构建与服务操作前退出。macOS 的独立 Bridge 构建和 launchd 服务尚未接入。
+Relay 仅支持 Linux。当前 Linux 构建机仍联合验证两个 Rust 程序，只有请求的服务会被切换。Bridge 的 systemd 调度在 `scripts/lib/bridge-linux` 中。在 Apple Silicon Mac 上，`./scripts/update bridge --build-only` 使用已准备的 arm64 Bridge 构建菜单栏应用。尚未提供 macOS 自动部署。参见 [Mac 构建说明](../macos/README.md)。
 
 ## 先验证
 

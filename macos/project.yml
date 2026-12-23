@@ -1,0 +1,43 @@
+name: Docklet
+options:
+  deploymentTarget:
+    macOS: "14.0"
+packages:
+  WebRTC:
+    url: https://github.com/stasel/WebRTC.git
+    exactVersion: "159.0.0"
+targets:
+  Docklet:
+    type: application
+    platform: macOS
+    sources:
+      - Sources
+    dependencies:
+      - package: WebRTC
+      - sdk: ScreenCaptureKit.framework
+      - sdk: VideoToolbox.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ddgrcf.docklet.mac
+        ARCHS: arm64
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: 与已配对的手机建立投屏直连。
+        INFOPLIST_KEY_NSScreenCaptureUsageDescription: 在你确认后向已配对的手机共享选中的屏幕。
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        CODE_SIGN_IDENTITY: "-"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    postBuildScripts:
+      - name: 嵌入本地 Rust Bridge
+        inputFiles:
+          - $(SRCROOT)/../server/target/aarch64-apple-darwin/release/sidekick-bridge
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(EXECUTABLE_FOLDER_PATH)/sidekick-bridge
+        script: |
+          set -eu
+          /usr/bin/lipo "$SCRIPT_INPUT_FILE_0" -verify_arch arm64
+          /usr/bin/install -m 755 "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
+          /usr/bin/codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" --options runtime "$SCRIPT_OUTPUT_FILE_0"

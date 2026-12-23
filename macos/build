@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# 本地调试包，不安装、不注册登录项。
+set -euo pipefail
+cd "$(dirname "$0")"
+[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || { echo "需要 Apple Silicon Mac" >&2; exit 2; }
+bridge=../server/target/aarch64-apple-darwin/release/sidekick-bridge
+[[ -x "$bridge" ]] || { echo "缺少 arm64 Bridge，请先准备 make macos-bridge 的产物" >&2; exit 2; }
+xcrun lipo "$bridge" -verify_arch arm64
+./check
+xcodegen generate
+xcodebuild -project Docklet.xcodeproj -scheme Docklet -configuration Release \
+  -destination 'platform=macOS,arch=arm64' -derivedDataPath "$PWD/.build" -jobs 1 build
+app="$PWD/.build/Build/Products/Release/Docklet.app"
+codesign --verify --deep --strict "$app"
+"$app/Contents/MacOS/sidekick-bridge" --version
+echo "$app"

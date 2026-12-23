@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# 不加载 Apple SDK 或 WebRTC，只验证语法和纯 Swift 协议逻辑。
+set -euo pipefail
+cd "$(dirname "$0")"
+work=$(mktemp -d /tmp/docklet-swift.XXXXXXXX)
+trap 'rm -r -- "$work"' EXIT
+swiftc -frontend -parse Sources/*.swift
+swiftc -j 1 Sources/Protocol.swift Tests/main.swift -o "$work/check"
+"$work/check"
