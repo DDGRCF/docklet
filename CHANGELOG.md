@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+- Android 和 iOS 移除 Neovim 页签、会话打开与编辑器上下文，Bridge 保留默认关闭的兼容选项。
 - Android 工程长按和三点共用操作菜单，工具栏直接新建工程，移除全屏管理页。
 - 工程名称旁显示正在工作的会话数量，全部停止后自动隐藏。
 - Bridge 独立保存原生会话和终端目录，Neovim 改为按需启用，Android 断开编辑器后仍可浏览文件和 Git。
