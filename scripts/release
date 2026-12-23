@@ -225,7 +225,7 @@ echo "==> staged $ARTIFACT"
 git -C "$ANDROID_DIR" add app/build.gradle.kts
 git -C "$ANDROID_DIR" commit -q -m "chore(release): $TAG"
 trap - EXIT
-git -C "$ANDROID_DIR" tag -a "$TAG" -m "Sidekick Android $TAG"
+git -C "$ANDROID_DIR" tag -a "$TAG" -m "Docklet Android $TAG"
 echo "==> committed and tagged $TAG in android"
 
 release_git push --atomic "$remote" HEAD:refs/heads/rust "refs/tags/$TAG"

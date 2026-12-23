@@ -24,7 +24,7 @@ sha256sum -c "$main.sha256" "$engine.sha256" "$video.sha256"
 if draft=$(gh release view "$tag" -R "$repo" --json isDraft --jq .isDraft 2>/dev/null); then
   [[ "$draft" == true ]] || { echo "Refusing to replace published assets" >&2; exit 1; }
 else
-  gh release create "$tag" --verify-tag --draft -R "$repo" --title "Sidekick Android $tag" --notes-file notes.md
+  gh release create "$tag" --verify-tag --draft -R "$repo" --title "Docklet Android $tag" --notes-file notes.md
 fi
 gh release upload "$tag" -R "$repo" --clobber "${files[@]}"
 gh release view "$tag" -R "$repo" --json assets > assets.json
