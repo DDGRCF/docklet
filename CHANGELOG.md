@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+- iOS 云端构建会检查并补装 Metal 工具链，中文界面测试固定使用简体中文，修复实时活动的 Swift 6 并发编译错误。
 - Android 0.3.68（84）发布中英文界面，并统一工程内外的会话状态图标。
 - Android 和 iOS 界面支持简体中文和英文，默认跟随系统语言。
 - macOS Bridge 开发预览按应用包定位 Swift 投屏进程，沿用 v5 协议，Relay 仅支持 Linux。
@@ -31,6 +32,7 @@
 - Android 和 iOS 采用 Docklet 名称与浅底靛蓝图标，共用一份 SVG 源文件。
 
 ### Bug Fixes
+- Bridge 将 ACP 表单映射为提问卡，按原请求提交回答。中断时取消待答请求，超时后关闭无响应的会话进程。
 - Android 等本机会话就绪后再定位工程，避免进入会话页或返回时工程从顶部滑回原位。
 
 ### Docs
