@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="1024" height="1024" role="img" aria-label="Docklet">
+  <defs>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="27" y1="18" x2="78" y2="90">
+      <stop offset="0" stop-color="#FFFEFA"/>
+      <stop offset="1" stop-color="#E5E9FF"/>
+    </linearGradient>
+    <linearGradient id="arch" gradientUnits="userSpaceOnUse" x1="36" y1="31" x2="72" y2="76">
+      <stop offset="0" stop-color="#6378F0"/>
+      <stop offset="0.55" stop-color="#4855CE"/>
+      <stop offset="1" stop-color="#4935A1"/>
+    </linearGradient>
+    <linearGradient id="pane" gradientUnits="userSpaceOnUse" x1="33" y1="50" x2="51" y2="76">
+      <stop offset="0" stop-color="#98B6FF"/>
+      <stop offset="1" stop-color="#6860E9"/>
+    </linearGradient>
+  </defs>
+  <rect x="18" y="18" width="72" height="72" fill="url(#paper)"/>
+  <path fill="url(#arch)" d="M32 41 Q32 31 42 31 H54 C68 31 78 40 78 54 C78 67 69 76 56 77 V65 C62 64 66 60 66 54 C66 47 61 43 54 43 H32 Z"/>
+  <path fill="url(#pane)" d="M32 53 Q32 48 37 48 H46 Q51 48 51 53 V72 Q51 77 46 77 H37 Q32 77 32 72 Z M39 70 Q37.5 70 37.5 71.5 Q37.5 73 39 73 H44 Q45.5 73 45.5 71.5 Q45.5 70 44 70 Z"/>
+</svg>

@@ -1,0 +1,15 @@
+name: Docklet
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+          token: ${{ secrets.DOCKLET_READ_TOKEN || github.token }}
+      - run: ./scripts/check

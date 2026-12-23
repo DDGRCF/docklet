@@ -1,0 +1,7 @@
+*.log
+/.sidekick/
+/.agents/
+/.pi/
+/.omc/
+/.idea/
+.DS_Store

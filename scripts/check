@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Local integration checks. No services, devices, or release credentials required.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+./scripts/check-boundaries
+./android/scripts/sync-proto.sh --check
+cmp server/proto/sidekick/v1/remote.proto ios/Rust/proto/remote.proto
+./scripts/icons --check
+bash tests/update.sh
+bash tests/release.sh
