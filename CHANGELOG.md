@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Features
-- iOS 云端构建会检查并补装 Metal 工具链，中文界面测试固定使用简体中文，修复实时活动的 Swift 6 并发编译错误。
+- iOS 真机包使用 macOS 26 构建，云端会检查并补装 Metal 工具链，中文界面测试固定使用简体中文，修复实时活动的 Swift 6 并发编译错误。
 - Android 0.3.68（84）发布中英文界面，并统一工程内外的会话状态图标。
 - Android 和 iOS 界面支持简体中文和英文，默认跟随系统语言。
 - macOS Bridge 开发预览按应用包定位 Swift 投屏进程，沿用 v5 协议，Relay 仅支持 Linux。
