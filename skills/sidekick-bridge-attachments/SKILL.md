@@ -1,18 +1,18 @@
 ---
 name: sidekick-bridge-attachments
-description: 读取用户从手机上传到会话的附件（图片、视频、音频、文档）——它们落在会话工作区的 `.sidekick/attachments/` 下。Use when a user message contains `@.sidekick/attachments/...` lines, or when the user says they uploaded / sent a file, photo, screenshot or recording from their phone in a sidekick remote session. 关键词：手机上传、附件、我发你的图、看看这张图、.sidekick/attachments。
+description: 读取用户从手机上传到会话的附件（图片、视频、音频、文档）——它们落在会话工作区的 `.sidekick/attachments/` 下。Use when a user message contains `@.sidekick/attachments/...` lines, or when the user says they uploaded / sent a file, photo, screenshot or recording from their phone in a Docklet Bridge session. 关键词：手机上传、附件、我发你的图、看看这张图、.sidekick/attachments。
 ---
 
-# 读取手机上传的附件（分）
+# 读取手机上传的附件
 
-用户在手机 App 里发附件时，bridge 会先把文件加密上传到会话工作区，再把路径以 `@` 引用的形式写进发给你的那条消息。
+用户在手机 App 里发附件时，Bridge 会先把收到的文件保存到会话工作区，再把路径以 `@` 引用的形式写进发给你的那条消息。
 
 ## 消息长什么样
 
 ```
 帮我看看这张截图
 
-@.sidekick/attachments/9f2c1ab4d7e3_screenshot.png
+@.sidekick/attachments/9f2c1ab4d7e35bc81103d2a9_screenshot.png
 ```
 
 - 每行一个附件，格式 `@.sidekick/attachments/<sha256 前 24 位十六进制字符（兼容旧版 12 位）>_<安全文件名>`。

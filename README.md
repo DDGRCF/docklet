@@ -12,6 +12,10 @@
 - **iPhone 和 iPad** 见[客户端说明](https://github.com/DDGRCF/sidekick.ios/blob/main/README.md)，含离线示例和安装步骤。
 - **工作站** 运行 Bridge，管理 AI 会话、终端和文件。Relay 连接已配对的设备。参阅[连接与验证](https://github.com/DDGRCF/sidekick.server/blob/rust/docs/verification.md)及[运行方式](docs/remote-sync-design.md)。
 
+## 给 Agent 安装 Skills
+
+需要让 Agent 在手机会话中发送报告、录屏或读取上传的附件时，参阅 [Docklet Bridge Skills 安装说明](skills/README.md)。现有四个 Skill 继续使用 `sidekick-bridge` 系列名称。
+
 ## Android 会话工程
 
 点会话页右上角的文件夹加号新建工程，也可以把一条会话拖到另一条上成组。长按工程或点右侧三点，都可以改名、换色、管理对话或删除工程。删除工程会保留对话和历史。工程名旁的小转圈显示正在工作的会话数，折叠后也能看到。详见[工程菜单与运行状态](docs/remote-sync-android.md)。
@@ -48,6 +52,5 @@ cd docklet
 ## 工程入口
 
 - [远程同步设计](docs/remote-sync-design.md)
-- [Bridge Skills](skills/README.md)
 - [图标源文件](assets/docklet.svg) · `./scripts/icons --ios` 同步双端资源
 - [更新记录](CHANGELOG.md)

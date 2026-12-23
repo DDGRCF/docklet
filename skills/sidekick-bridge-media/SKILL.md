@@ -1,6 +1,6 @@
 ---
 name: sidekick-bridge-media
-description: 把文件发到用户手机（sidekick bridge 媒体通道）——在回复里写路径即可，无需命令。Use when the user is remote and asks to see a screenshot, image, chart, recording, video, audio, APK, or any file you just produced. 关键词：发到手机、截图发我、发文件、发 APK。
+description: 把文件发到用户手机（Docklet Bridge 媒体通道）——在回复里写路径即可，无需命令。Use when the user is remote and asks to see a screenshot, image, chart, recording, video, audio, APK, or any file you just produced. 关键词：发到手机、截图发我、发文件、发 APK。
 ---
 
 # 发文件到手机
@@ -16,7 +16,7 @@ Bridge 从助手已提交的回复正文识别本地文件。手机上传的附�
 
 - 要「发给用户」→ 用 `![...]`。
 - 只是正文提到 → 用 `[...]`，聊天更干净。
-- 带目录的裸路径可识别图片、HTML、SVG、Markdown、音视频。每条消息最多 6 张新卡，主动交付优先。PDF、APK 等文件请用显式卡片。
+- 带目录的裸路径可识别图片、HTML、SVG、Markdown、音视频。每条消息最多 6 张媒体卡片，已有卡片占用名额。同一段正文中先处理显式卡片。PDF、APK 等文件请用显式卡片。
 - 图片卡片上限 6 MiB，其他附件卡片上限 48 MiB。超过时改用普通链接，整包下载上限 512 MiB。
 - 小于等于 512 KiB 的 HTML、SVG、Markdown 进入可见区域后自动请求预览，较大文档点按加载。内联预览禁网。需要自包含的样式和图片，不要依赖同目录资源。
 
