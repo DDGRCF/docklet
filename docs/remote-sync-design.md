@@ -12,10 +12,18 @@
 
 修改协议后运行 `./android/scripts/sync-proto.sh`，同步 `ios/Rust/proto/remote.proto` 并核对各自编解码实现。运行 `./scripts/check` 检查三份定义和主仓库工具。
 
-## 编辑器兼容边界
+## 独立运行
 
-原生 Agent 会话由 Bridge 的 runtime 启动。旧会话的状态目录和部分 mux 绑定仍沿用插件格式，编辑器快照和 OpenInNvim 仍调用 Neovim。迁移仓库不会移动用户数据或切换已有服务。
+Bridge 负责原生 Agent 的启动、停止及恢复。默认数据目录为 `$XDG_DATA_HOME/sidekick-bridge`，未设置时使用 `~/.local/share/sidekick-bridge`。已有 `state_dir` 配置继续生效。新建终端由 Bridge 分配独立实例并按 SID 保存工作目录。原生会话绑定写入该目录下的 `runtime/`，不复制聊天正文。恢复内容仍来自对应 Agent 的历史文件。
 
-下一步将状态目录和会话绑定交给 Bridge，并按电脑能力展示编辑器入口。验收时在没有 nvim 和插件状态文件的环境中验证配对、启动、恢复、审批、文件、终端及断线重连。对旧环境验证历史和绑定仍可识别，恢复不会重复启动同一会话。
+会话列表只显示运行中的实例。没有 tmux 时仍可使用原生会话。恢复前按工具与对话编号核对存活终端，已有终端占用时应连接原实例。Pi 可通过带来源编号的切换请求接管对应终端，其他工具需先结束占用同一对话的终端再恢复。
+
+## 可选编辑器
+
+默认不探测编辑器或插件目录。需要联动时，在 Bridge 的 config.toml 顶层设置 `nvim_enabled = true`，并确保服务的 PATH 中有 nvim。旧的 `nvim_repo` 配置会被忽略。编辑器开启后才查注册表与运行时套接字。Android 和 iOS 根据工作区的 `nvim_connected` 显示入口。文件与 Git 不依赖编辑器。
+
+## 本地验证
+
+在主仓库运行 `make -C server verify` 后执行 `python3 tests/standalone.py`。测试使用临时目录和隔离 socket，PATH 中仅有模拟 Pi，覆盖启动、列表、停止与跨进程恢复，不连接 Relay。
 
 旧版 [Go 架构](archive/remote-sync-design.md) 和 [服务端记录](archive/remote-sync-server.md) 仅供追溯。

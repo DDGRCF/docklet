@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+- Bridge 独立保存原生会话和终端目录，Neovim 改为按需启用，Android 断开编辑器后仍可浏览文件和 Git。
 - iOS 锁屏实时活动和演示工作区同步显示 Docklet。
 
 - 在独立主仓库管理 Android、iOS、Bridge 和 Relay，迁入构建、发布、更新脚本及配套测试。
