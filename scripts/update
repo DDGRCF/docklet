@@ -116,6 +116,9 @@ build_rust() {
     cd "$REPO_ROOT/server"
     export PATH="$HOME/.cargo/bin:$PATH"
     export OMS_TEST_IMAGE="${OMS_TEST_IMAGE:-oms-rust-tests:local}"
+    if [[ $TARGET != relay ]] || (( ! SKIP_TESTS )); then
+      if (( OFFLINE )); then "$REPO_ROOT/scripts/rig-model" --offline; else "$REPO_ROOT/scripts/rig-model"; fi
+    fi
     if (( ! SKIP_TESTS )); then
       docker image inspect "$OMS_TEST_IMAGE" >/dev/null
       make verify

@@ -12,22 +12,24 @@ stop_reference() {
 
 prepare_reference() {
     command -v uv >/dev/null || { echo '实时对照需要 uv' >&2; exit 1; }
-    echo '安装隔离的 Hindsight 1.4.1 并下载量化模型'
+    echo '安装隔离的 Hindsight 1.4.1 并下载 BGE FP32 和量化重排模型'
     (
         export HOME="$work" TMPDIR="$work" UV_CACHE_DIR="$work/uv" UV_PYTHON_INSTALL_DIR="$work/python" UV_NO_CONFIG=1
         export UV_CONCURRENT_DOWNLOADS=3 UV_CONCURRENT_INSTALLS=1
         uv venv --python 3.12 env
         uv pip install --quiet --only-binary=:all: --python env/bin/python 'hindsight-api-slim[embedded-db,local-onnx]==1.4.1'
     )
-    local dir repo file
+    local dir repo file weights
     for dir in embed rank; do
         mkdir "$dir"
         if [[ $dir == embed ]]; then
-            repo=Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78
+            repo=BAAI/bge-small-en-v1.5/resolve/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a
+            weights=onnx/model.onnx
         else
+            weights=onnx/model_quantized.onnx
             repo=Xenova/ms-marco-MiniLM-L-6-v2/resolve/a09144355adeed5f58c8ed011d209bf8ee5a1fec
         fi
-        for file in config.json tokenizer_config.json tokenizer.json onnx/model_quantized.onnx; do
+        for file in config.json tokenizer_config.json tokenizer.json "$weights"; do
             fetch "https://huggingface.co/$repo/$file" "$dir/${file##*/}"
         done
     done
@@ -61,8 +63,11 @@ start_reference() {
         HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false HINDSIGHT_API_ENABLE_OBSERVATIONS=false \
         HINDSIGHT_API_RETAIN_EXTRACTION_MODE=chunks HINDSIGHT_API_DB_POOL_MIN_SIZE=1 HINDSIGHT_API_DB_POOL_MAX_SIZE=4 \
         HINDSIGHT_API_WORKER_MAX_SLOTS=1 HINDSIGHT_API_WORKER_CONSOLIDATION_RESERVED_SLOTS=0 \
-        HINDSIGHT_API_EMBEDDINGS_PROVIDER=onnx HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL_PATH="$work/embed/model_quantized.onnx" \
+        HINDSIGHT_API_EMBEDDINGS_PROVIDER=onnx HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL_PATH="$work/embed/model.onnx" \
         HINDSIGHT_API_EMBEDDINGS_ONNX_TOKENIZER_NAME_OR_PATH="$work/embed" HINDSIGHT_API_EMBEDDINGS_ONNX_DIMENSIONS=384 \
+        HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL_ID=BAAI/bge-small-en-v1.5 HINDSIGHT_API_EMBEDDINGS_ONNX_MAX_TOKENS=512 \
+        HINDSIGHT_API_EMBEDDINGS_ONNX_POOLING=cls HINDSIGHT_API_EMBEDDINGS_ONNX_NORMALIZE=true \
+        HINDSIGHT_API_EMBEDDINGS_ONNX_QUERY_PREFIX="" HINDSIGHT_API_EMBEDDINGS_ONNX_PASSAGE_PREFIX="" \
         HINDSIGHT_API_EMBEDDINGS_ONNX_BATCH_SIZE=4 HINDSIGHT_API_RERANKER_PROVIDER=onnx \
         HINDSIGHT_API_RERANKER_ONNX_MODEL_PATH="$work/rank/model_quantized.onnx" \
         HINDSIGHT_API_RERANKER_ONNX_TOKENIZER_NAME_OR_PATH="$work/rank" HINDSIGHT_API_RERANKER_ONNX_THREADS=1 \

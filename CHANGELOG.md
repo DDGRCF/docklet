@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+- Rig 记忆改用 Hindsight 默认的 BGE-small-en-v1.5，Bridge 在本地执行 384 维向量检索并复用未变化的事实向量。
 - Rig 长期记忆移植 Hindsight 1.4.1 的等权倒数排名融合、RRF 重排、时间窗口候选选择与事实预算裁剪。
 - 新增一键 Rig 记忆评测，支持离线回放、SciFact 文档检索和临时 Hindsight 实例对照。
 - Rig 按事实或经验检索项目记忆，区分日期优先排序与时间筛选，综合回答可追溯到模型引用的原文。

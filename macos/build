@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 [[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || { echo "需要 Apple Silicon Mac" >&2; exit 2; }
 bridge=../server/target/aarch64-apple-darwin/release/sidekick-bridge
 [[ -x "$bridge" ]] || { echo "缺少 arm64 Bridge，请先准备 make macos-bridge 的产物" >&2; exit 2; }
+../scripts/rig-model
 xcrun lipo "$bridge" -verify_arch arm64
 ./check
 xcodegen generate

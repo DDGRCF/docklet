@@ -12,6 +12,9 @@ targets:
     platform: macOS
     sources:
       - Sources
+      - path: ../server/assets/rig/bge-small-en-v1.5-5c38ec7c
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: WebRTC
       - sdk: ScreenCaptureKit.framework

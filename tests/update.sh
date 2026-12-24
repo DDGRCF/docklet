@@ -65,7 +65,7 @@ set -eu
 name=${0##*/}
 echo "$name${*:+ $*}" >>"$HOME/actions"
 case "$name" in
-  make|docker|check-boundaries|sync-proto.sh|test-release.sh|icons) ;;
+  make|docker|rig-model|check-boundaries|sync-proto.sh|test-release.sh|icons) ;;
   systemctl|systemd-run) [[ ${MOCK_BRIDGE:-0} == 1 ]] ;;
   android-build)
     if [[ ${FAIL_ANDROID:-0} == 1 ]]; then exit 27; fi
@@ -76,7 +76,7 @@ esac
 SH
 chmod +x "$tmp/bin/record"
 for name in make docker ssh scp systemctl systemd-run adb; do ln -s record "$tmp/bin/$name"; done
-for path in scripts/check-boundaries scripts/icons scripts/lib/android-build server/deploy/test-release.sh android/scripts/sync-proto.sh; do
+for path in scripts/rig-model scripts/check-boundaries scripts/icons scripts/lib/android-build server/deploy/test-release.sh android/scripts/sync-proto.sh; do
   ln -s "$tmp/bin/record" "$tmp/$path"
 done
 export PATH="$tmp/bin:$PATH"
@@ -84,6 +84,7 @@ export PATH="$tmp/bin:$PATH"
 cat >"$tmp/expected" <<'END'
 check-boundaries
 sync-proto.sh --check
+rig-model --offline
 docker image inspect oms-rust-tests:local
 make verify
 make lab-build
@@ -100,11 +101,26 @@ diff -u "$tmp/expected" "$tmp/actions"
 # 仅在临时目录模拟 Linux 延迟切换，验证不会触发 Relay 操作。
 mkdir -p "$tmp/server/target/release"
 printf candidate >"$tmp/server/target/release/sidekick-bridge"
+model=bge-small-en-v1.5-5c38ec7c
+assets="$tmp/server/assets/rig"
+mkdir -p "$assets/$model"
+printf license >"$assets/LICENSE"
+printf tokenizer >"$assets/$model/tokenizer.json"
+printf weights >"$assets/$model/model.safetensors"
+(cd "$assets/$model" && sha256sum tokenizer.json model.safetensors >../bge.sha256)
 : >"$tmp/actions"
 MOCK_BRIDGE=1 "$tmp/scripts/update" bridge --skip-tests --bridge-delay 5 >"$tmp/switch-output" 2>&1
 grep -Fq "会终止当前托管的 Agent" "$tmp/switch-output"
 grep -Fxq 'systemctl --user is-active --quiet oms-v3-bridge' "$tmp/actions"
 grep -Eq '^systemd-run --user .*--on-active=5s .*switch-service bridge ' "$tmp/actions"
+[[ $(cat "$exe") == old ]]
+(cd "$dir/$model" && sha256sum -c --quiet "$assets/bge.sha256")
+if grep -Eq '^(ssh|scp) ' "$tmp/actions"; then exit 1; fi
+# 模型损坏必须在切换前被发现，不得重新下载或改动现有安装。
+printf damaged >"$dir/$model/tokenizer.json"
+: >"$tmp/actions"
+if MOCK_BRIDGE=1 "$tmp/scripts/update" bridge --skip-tests --bridge-delay 5 >"$tmp/rejected" 2>&1; then exit 1; fi
+if grep -q '^systemd-run ' "$tmp/actions"; then exit 1; fi
 [[ $(cat "$exe") == old ]]
 if grep -Eq '^(ssh|scp) ' "$tmp/actions"; then exit 1; fi
 # 不支持的主机必须在构建或操作服务之前退出。

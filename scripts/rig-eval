@@ -24,6 +24,12 @@ for arg in "$@"; do
         *) echo "未知参数 $arg" >&2; exit 2 ;;
     esac
 done
+if [[ $mode == --offline ]]; then
+    "$root/scripts/rig-model" --offline
+else
+    "$root/scripts/rig-model"
+fi
+export DOCKLET_RIG_BGE_DIR="$root/server/assets/rig/bge-small-en-v1.5-5c38ec7c"
 for cmd in make jq; do command -v "$cmd" >/dev/null || { echo "缺少 $cmd" >&2; exit 1; }; done
 work=$(mktemp -d /tmp/docklet-rig-bench.XXXXXXXX)
 cleanup() {
@@ -62,13 +68,13 @@ fi
 DOCKLET_RIG_EVAL_DIR="$work" make -C "$root/server" rig-eval >&2
 jq -en --arg mode "$mode" --arg revision "$revision" --slurpfile rust measured.json --slurpfile ref reference.json '
     if ($rust[0].recall["300"]|length)!=19 then error("召回结果不完整") else
-    {revision:$revision,mode:$mode,rig:$rust[0],hindsight:$ref[0]}
+    {revision:$revision,mode:$mode,embeddings:{rig:"BAAI/bge-small-en-v1.5",hindsight:(if $mode=="--live" then "BAAI/bge-small-en-v1.5" else "Xenova/multilingual-e5-small" end)},rig:$rust[0],hindsight:$ref[0]}
     | if .mode=="--offline" then del(.hindsight.scifact) else . end end' >report.json
 if $json; then cat report.json; exit 0; fi
 jq -r '
     def passed: [.[] | select(.pass)] | length;
     def score: (. * 10000 | round / 10000);
-    "Hindsight 对照方式  " + (if .mode=="--live" then "本次本机实测" else "冻结的本机实测结果" end),
+    "Hindsight 对照方式  " + (if .mode=="--live" then "本次本机实测（BGE）" else "冻结的本机实测结果（E5，与 Rig 的 BGE 不同）" end),
     "干扰条数    Rig    Hindsight",
     (["0","50","300"][] as $n | "\($n)\t    \(.rig.recall[$n]|passed)/19  \(.hindsight.recall[$n]|passed)/19"),
     "300 条只测检索索引，实际项目上限 64 条。",
