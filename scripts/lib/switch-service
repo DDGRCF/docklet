@@ -74,6 +74,10 @@ switch_service() {
   sha=$(sha256sum "$exe")
   [[ -z "$prior" || "${sha%% *}" == "$prior" ]] || { echo "Installed binary changed" >&2; exit 1; }
   healthy || { echo "$unit not healthy before switch" >&2; exit 1; }
+  if [[ "$kind" == bridge && "${sha%% *}" == "$expected" ]]; then
+    echo "$unit switch OK $expected (unchanged, no restart)"
+    return 0
+  fi
   chmod "$mode" "$staged"
   # Retain the exact old inode, including its mode and security labels.
   ln -- "$exe" "$staged.backup"

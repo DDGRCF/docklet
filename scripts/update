@@ -20,7 +20,7 @@ Usage: ./scripts/update <relay|bridge|server|android|all> [options]
 
 Targets:
   relay     Build Linux sidekick-relay and atomic-deploy to jdserver
-  bridge    Build Bridge (macOS: --build-only), restart user service on Linux
+  bridge    Build Bridge (macOS: --build-only), restart Linux service only if binary changed
   server    Update both relay and bridge (runs Rust verification at most once)
   android   Verify proto/UI, run Gradle test + assemble APK (debug by default), and install via ADB
   all       Run server + android

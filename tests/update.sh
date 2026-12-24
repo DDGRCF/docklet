@@ -17,10 +17,14 @@ restart_checked() {
   cat "$exe" >>"$tmp/restarts"
   [[ "$scenario" != broken && ( "$scenario" != rollback || $(cat "$exe") == old ) ]]
 }
-for scenario in success rollback broken stale corrupt unhealthy; do
+for scenario in success unchanged rollback broken stale corrupt unhealthy; do
   printf old >"$exe"
   chmod 700 "$exe"
   printf new >"$staged"
+  if [[ "$scenario" == unchanged ]]; then
+    cp "$exe" "$staged"
+    printf backup >"$exe.previous"
+  fi
   : >"$tmp/restarts"
   old=$(sha256sum "$exe")
   new=$(sha256sum "$staged")
@@ -35,6 +39,8 @@ for scenario in success rollback broken stale corrupt unhealthy; do
   set -e
   [[ ! -e "$staged" ]]
   case "$scenario" in
+    unchanged)
+      [[ $status == 0 && ! -s "$tmp/restarts" && $(cat "$exe.previous") == backup ]] ;;
     success)
       [[ $status == 0 && $(cat "$exe") == new && $(cat "$exe.previous") == old ]]
       [[ $(cat "$tmp/restarts") == new ]] ;;
@@ -95,7 +101,8 @@ diff -u "$tmp/expected" "$tmp/actions"
 mkdir -p "$tmp/server/target/release"
 printf candidate >"$tmp/server/target/release/sidekick-bridge"
 : >"$tmp/actions"
-MOCK_BRIDGE=1 "$tmp/scripts/update" bridge --skip-tests --bridge-delay 5 >/dev/null
+MOCK_BRIDGE=1 "$tmp/scripts/update" bridge --skip-tests --bridge-delay 5 >"$tmp/switch-output" 2>&1
+grep -Fq "会终止当前托管的 Agent" "$tmp/switch-output"
 grep -Fxq 'systemctl --user is-active --quiet oms-v3-bridge' "$tmp/actions"
 grep -Eq '^systemd-run --user .*--on-active=5s .*switch-service bridge ' "$tmp/actions"
 [[ $(cat "$exe") == old ]]

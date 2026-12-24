@@ -41,7 +41,18 @@ Rust 通过 server/Makefile 串行执行 make verify、make lab-build、make doc
 
 - 已安装的 Bridge 在 ~/.local/lib/oms-v3，Relay 在 /usr/local/lib/oms-v3。该流程用于更新已健康运行的服务。首次安装需要单独配置。
 - 切换前检查候选文件 SHA-256 和当前进程。每个服务在安装目录加锁、保留 .previous 硬链接、原子替换。切换后检查服务状态和主进程对应的可执行文件，Bridge 另查 $XDG_RUNTIME_DIR/oms-v3/bridge.sock 的 status。稳定三秒后再次检查。失败恢复原文件并重启。回滚成功仍以失败结束，回滚失败需人工处理。各服务独立回滚，跨主机没有事务保证。
-- 本机 Bridge 切换由独立 systemd 用户单元执行，会断开其托管的会话。`--bridge-delay` 接受 1 至 3600 秒。定时成功只代表已安排。按输出的单元名运行 `journalctl --user -u <单元名>.service`，看到 switch OK 才能确认成功。期间若原文件已变更，会拒绝本次切换。
+- 本机 Bridge 切换由独立 systemd 用户单元执行。通过校验与健康检查后，候选与当前程序 SHA-256 相同时跳过重启，保留原备份。程序有变化时会重启 Bridge，终止它托管的 Agent 进程。请先等任务结束，或仅执行 `--build-only`。历史记录能否恢复取决于各工具，未完成的任务不会自动继续。`--bridge-delay` 接受 1 至 3600 秒。定时成功只代表已安排。按输出的单元名运行 `journalctl --user -u <单元名>.service`，看到 switch OK 才能确认成功。期间若原文件已变更，会拒绝本次切换。
+
+### Linux 用户服务的内存保护
+
+在 `~/.config/systemd/user/oms-v3-bridge.service.d/50-docklet-oom.conf` 中可设置以下内容。
+
+```ini
+[Service]
+OOMPolicy=continue
+```
+
+执行 `systemctl --user daemon-reload` 后，用 `systemctl --user show oms-v3-bridge.service -p OOMPolicy -p MainPID -p NRestarts` 核对策略和进程。保留原有 KillMode。单个子进程被系统因内存不足回收时，systemd 不会因此停止整组。此设置无法阻止内核继续回收进程，也无法保护服务重启时的任务。参见 [systemd.service](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#OOMPolicy=)。
 
 ## Android 构建与安装
 

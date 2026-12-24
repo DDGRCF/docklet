@@ -6,6 +6,9 @@ update_bridge() {
   digest=$(sha256sum "$binary")
   previous=$(sha256sum "$dir/sidekick-bridge")
   systemctl --user is-active --quiet oms-v3-bridge
+  if [[ "${digest%% *}" != "${previous%% *}" ]]; then
+    echo "Bridge 版本有变化，切换时重启服务会终止当前托管的 Agent。未完成的任务不会自动续跑。" >&2
+  fi
   staged=$(mktemp "$dir/.sidekick-bridge.XXXXXXXX")
   unit="oms-switch-${staged##*.}"
   local -a command=(systemd-run --user --unit="$unit" --property=Type=exec)

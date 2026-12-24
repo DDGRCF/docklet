@@ -72,10 +72,14 @@ def check_cli(endpoint, work, sid):
     command("download", "--media-id", "missing", "--output", work.parent / "missing", ok=False)
     assert not (work.parent / "missing").exists()
     assert not list(work.parent.glob(".docklet-*.tmp"))
-    watcher = subprocess.Popen(
-        [cli, "watch", *target, "--socket", endpoint], stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE, env=env, bufsize=0,
-    )
+
+    def watch():
+        return subprocess.Popen(
+            [cli, "watch", *target, "--socket", endpoint], stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, env=env, bufsize=0,
+        )
+
+    watcher = watch()
     try:
         def event(predicate):
             deadline = time.monotonic() + 10
@@ -90,6 +94,10 @@ def check_cli(endpoint, work, sid):
         assert event(lambda f: "session" in f)["session"]["id"] == sid
         command("send", *target, "--stdin", "--file", source, stdin="模拟提问")
         event(lambda f: f.get("request_id") == "q" and not f["resolved"])
+        # 在提问期间直接断开客户端。原进程还应能接收回答，重连时补发未决审批。
+        watcher.kill()
+        watcher.wait(timeout=5)
+        watcher.stdout.close()
         page = command("attachments", "--tool", "pi", "--conv", "mock-pi")
         item = page["attachments"][0]
         assert item["filename"] == source.name and item["seq"] > 0
@@ -106,6 +114,8 @@ def check_cli(endpoint, work, sid):
         answer = dict(kind="answers", request_id="q", items=[dict(question_id="q", selected_values=["B"])])
         command("respond", *target, "--stdin", stdin=json.dumps(answer))
         command("respond", *target, "--stdin", stdin=json.dumps(answer), ok=False)
+        watcher = watch()
+        assert event(lambda f: "session" in f)["session"]["id"] == sid
         event(lambda f: f.get("request_id") == "a" and not f["resolved"])
         approval = dict(kind="approval", request_id="a", decision="reject")
         command("call", stdin=json.dumps(dict(cmd="respond", id=sid, conv="mock-pi", reply=approval)))
@@ -175,9 +185,11 @@ else:
     assert not path.exists()
     header = dict(type="session", id="mock-pi", cwd=os.getcwd(), timestamp=1700000000000)
     path.write_text(json.dumps(header) + chr(10))
+active_turn = False
 for line in sys.stdin:
     req = json.loads(line)
     if req["type"] == "prompt":
+        active_turn = True
         text, ref = req["message"].split(chr(10) * 2)
         assert text == "模拟提问" and ref.startswith("@.docklet/attachments/")
         assert pathlib.Path(ref[1:]).stat().st_size == 256 * 2049
@@ -187,6 +199,7 @@ for line in sys.stdin:
         print(json.dumps(dict(type="extension_ui_request", id="q", method="select", options=["A", "B"])), flush=True)
         continue
     if req["type"] == "extension_ui_response":
+        assert active_turn, "必须由原来的模拟进程处理回答和审批"
         if req["id"] == "q":
             assert req["value"] == "B"
             print(json.dumps(dict(type="extension_ui_request", id="a", method="confirm")), flush=True)
@@ -203,4 +216,4 @@ for line in sys.stdin:
     first = run(root, "")
     second = run(root, "mock-pi")
     assert first != second
-    print("独立 Bridge 和 Docklet CLI 的分块附件、问答、审批、中断、订阅及重启恢复通过")
+    print("独立 Bridge 和 Docklet CLI 的分块附件、断线问答、重连审批、中断及重启恢复通过")
