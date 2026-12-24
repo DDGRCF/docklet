@@ -13,9 +13,9 @@ MessageWriterTest
 OptimisticPromptMatcherTest
 PasteSuggestionTest
 ResumeRetryTest
+SessionConfigReadTest
 RuntimeRequestsTest
 StreamingReconnectTest
-SummaryRunsTest
 ToolDisclosureTest
 TransferLayoutTest
 TransferProgressTest
