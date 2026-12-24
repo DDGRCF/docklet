@@ -1,10 +1,10 @@
 # Docklet Bridge Skills
 
-这四份说明帮助 Agent 在 Docklet 会话中交付文件、读取手机上传的附件和排查传输问题。它们只包含 Markdown。电脑上需要有 Bridge 接管当前会话，安装 Skills 不会启动 Bridge 或配对手机。Neovim 是可选集成，详见[独立运行](../docs/remote-sync-design.md#独立运行)。
+这四份说明帮助 Agent 在手机上展示交互表单、交付文件、读取上传的附件和排查传输问题。附件功能需要 Bridge 托管当前会话。独立启动的 Agent 也可通过本机 `docklet ui` 在 Android 打开临时表单。Skills 只包含 Markdown，安装时不会启动 Bridge 或配对手机。Neovim 是可选集成，详见[独立运行](../docs/remote-sync-design.md#独立运行)。
 
 | Skill | 用途 |
 | --- | --- |
-| [docklet-bridge](docklet-bridge/SKILL.md) | 判断当前会话能否使用附件功能 |
+| [docklet-bridge](docklet-bridge/SKILL.md) | 使用 CLI 展示 A2UI 表单，判断当前会话能否使用附件功能 |
 | [docklet-bridge-media](docklet-bridge-media/SKILL.md) | 将本地文件显示为卡片，或提供按需下载的链接 |
 | [docklet-bridge-attachments](docklet-bridge-attachments/SKILL.md) | 读取消息中引用的手机上传文件 |
 | [docklet-bridge-doctor](docklet-bridge-doctor/SKILL.md) | 排查卡片缺失、文件过大或附件打不开 |

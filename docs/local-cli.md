@@ -20,6 +20,20 @@ PATH="$HOME/.cargo/bin:$PATH" make -C server lab-build
 
 默认连接 `$XDG_RUNTIME_DIR/oms-v3/bridge.sock`，未设置时使用临时目录中的 `sidekick-bridge-<uid>.sock`。也可以在命令后加 `--socket PATH`。JSON 请求不能覆盖 socket。只把接口交给可信本地程序。能访问这个 socket 的进程能读取历史和终端内容，也能代表当前用户操作会话。不要把原始输出写到公共日志、传给远端模型或直接转发到网络端口。
 
+## 在 Android 展示交互表单
+
+先确认 `docklet capabilities` 中有 `commands.ui`，且 `docklet status` 的 `status.a2ui_v091` 为真。手机需配对并连接。可直接运行 [docklet-bridge 中的表单示例](../skills/docklet-bridge/SKILL.md#在手机上展示交互表单)。在仓库根目录也能用下列样例测试多选、文本输入和两个按钮。
+
+```bash
+./scripts/docklet ui --stdin --wait < server/tests/data/a2ui.json
+```
+
+通过 `--stdin` 传表单对象。使用 `docklet call` 时将它放在 `ui` 字段内，`wait` 是顶层布尔字段。显式目标需要同时提供 `--id` 和 `--conv`。未指定时，Bridge 新启动的原生 Agent 通过继承的环境变量绑定原会话。手动启动且没有绑定时，`open` 新建独立临时会话，不启动模型。每个会话同时容纳一张表单，最多四个独立会话。绑定残缺或失效会报错。
+
+- `open` 提供 `components`，可选 `timeoutMs` 范围 1000 到 900000，默认 300000。请求最多 32 KiB、64 个组件、12 个必填字段、每个选择器 24 个选项、每个文本输入 4096 字节。只支持示例所用的基础组件及单选。
+- `--wait` 在本机轮询。成功答复时 `ui.state` 为 `answered`，`ui.event.action.name` 是事件名，`context` 按字段 ID 返回文本字符串和选择值数组。取消为 `cancelled`，过期或失效返回错误。输出后 CLI 尝试关闭表单。按钮不触发命令或授权。
+- 省略 `--wait` 时保存本地返回的 `ui.ticket` 和 `ui.revision`。沿用同一目标，将这两个值与 `op` 一起传入。用 `update` 传完整 `components`，清空旧草稿并取得新版本号，截止时间不变。用 `poll` 查询，等待中为 `pending`。读完或放弃时用 `close` 释放。不要把票据放进对话或公共日志。
+
 ## 命令表
 
 字段名加两个短横线就是对应选项，例如 `--tool pi`。也可用 `docklet call` 从标准输入读取一个含 `cmd` 的 JSON 对象，发送后关闭标准输入。所有示例中的 ID 由运行时获取，不根据目录猜测目标。
@@ -45,6 +59,7 @@ PATH="$HOME/.cargo/bin:$PATH" make -C server lab-build
 | result | id、conv、after、anchor | | 取回指定工具结果的 output |
 | config | id、conv | | config 中的模型、思考级别、运行状态和中断能力 |
 | commands | id、conv | | commands 数组，来自 Agent 声明 |
+| ui | ui | id、conv、wait | 在 Android 展示表单，读取按钮和输入值 |
 | requests | id、conv | | requests 数组，当前待审批或待答复的请求 |
 | respond | id、conv、reply | | 按原请求 ID 答复一次 |
 | interrupt | id、conv | | 请求中断当前回合。用 watch 或 config 确认最终状态 |

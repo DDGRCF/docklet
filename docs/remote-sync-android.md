@@ -1,14 +1,14 @@
 # Docklet 远程同步 — Android 技术栈
 
-## Android 的 A2UI 提问表单
+## Android 的 A2UI 交互表单
 
-第一阶段仅渲染活动 RPC 会话收到的结构化 `USER_INPUT`。Android 使用 AndroidX `a2ui-model` 和 Docklet 自己的 Compose 控件，在本地生成并渲染 A2UI v0.9.1 基础目录中的 Column、Text、ChoicePicker、TextField 和 Button。使用基础目录原有的 v0_9 标识。无需 Bridge 升级，不解析聊天或终端文本里的 JSON，也未开放外部布局、脚本、函数或工具调用。
+普通结构化提问沿用原生提问卡，短问题直接显示，长问题默认收起。权限审批优先。只有活动会话中带 `docklet.a2ui` 标记和匹配请求编号的 `USER_INPUT` 才进入 A2UI 渲染器。聊天和终端正文不会生成可操作界面。
 
-短问题出现在聊天列表末尾，可直接选择、输入或按题切换。三题及以上、单题超过五个选项或题干超过 200 个字符时显示摘要，点开查看整组问题。长按可看选项说明和预览。聊天输入栏仍能对阻塞问题补充文字，可选提问不拦截普通消息。权限审批优先，继续由原生审批卡处理。
+Agent 通过 [docklet ui](local-cli.md#在-android-展示交互表单) 定义界面。Bridge 将 A2UI v0.9.1 的 createSurface、updateComponents 放入请求详情。Android 用 AndroidX a2ui-model 校验和解析基础目录子集，按根 Column 的 children 顺序用 Compose 展示纯文本、分隔线、单选、多选、文本框和一至四个按钮。无脚本、函数、外部资源或任意组件加载。无效定义显示错误并允许取消。
 
-每次生成表单时分配独立的 surfaceId。数据绑定使用本地序号，题目和选项原始编号只用于匹配和回传。表单复用请求的内存草稿，点击后校验界面编号、有效期和答案，再通过 `RespondRuntimeRequest` 回传。提交去重、失败回滚、重连和远端撤销沿用 RuntimeRequests。历史不会从对话文字重建可操作表单。
+卡片沿用会话时间线和主题。独立的 docklet-ui 临时会话隐藏聊天输入栏和终端切换。表单上的操作经 RespondRuntimeRequest 回传所选按钮与字段，由 Bridge 重建 action 事件。提交去重、失败回滚和重连沿用 RuntimeRequests。更新表单时替换请求编号，旧草稿和迟到点击失效。普通消息不会替代表单答复。
 
-单次适配上限为 64 题、每题 128 个选项、合计 256 个选项。超过上限、编号缺失或重复时沿用原提问卡，不为同一个问题保留两个入口。验证覆盖 A2uiFormTest、RuntimeRequestsTest 和 AppUiTest 的问答、审批及窄屏用例。
+A2uiFormTest 验证布局、绑定与事件，AppUiTest 使用与 Bridge 共享的样例验证真实点击和输入。完整的表单体验需要新版 CLI、Bridge 和 Android。
 
 ## Rig 协调对话
 

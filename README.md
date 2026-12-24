@@ -23,7 +23,7 @@ Android、iPhone 和 iPad 默认跟随系统语言，支持简体中文和英文
 
 ## 给 Agent 安装 Skills
 
-需要让 Agent 在手机会话中发送报告、录屏或读取上传的附件时，参阅 [Docklet Bridge Skills 安装说明](skills/README.md)。四个 Skill 使用 `docklet-bridge` 系列名称。手机上传目录为 `.docklet/attachments/`，请同时更新 Bridge 和手机端。
+需要让 Agent 在手机上展示交互表单、发送报告或录屏、读取上传的附件时，参阅 [Docklet Bridge Skills 安装说明](skills/README.md)。四个 Skill 使用 `docklet-bridge` 系列名称。手机上传目录为 `.docklet/attachments/`，请同时更新 Bridge 和手机端。
 
 ## Android 会话工程
 
