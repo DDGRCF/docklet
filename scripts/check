@@ -7,5 +7,6 @@ python3 scripts/check-localizations.py
 ./android/scripts/sync-proto.sh --check
 cmp server/proto/sidekick/v1/remote.proto ios/Rust/proto/remote.proto
 ./scripts/icons --check
+bash tests/docklet.sh
 bash tests/update.sh
 bash tests/release.sh

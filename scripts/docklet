@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Docklet 的公开命令只进入本地客户端，不允许直接路由到守护进程命令。
+set -euo pipefail
+root=$(dirname "$(realpath "${BASH_SOURCE[0]}")")/..
+binary=${DOCKLET_BRIDGE_BIN:-}
+if [[ -z "$binary" && -x "$root/lib/oms-v3/sidekick-bridge" ]]; then
+  binary="$root/lib/oms-v3/sidekick-bridge"
+fi
+if [[ -z "$binary" ]]; then
+  binary="$root/server/target/release/sidekick-bridge"
+  debug="$root/server/target/debug/sidekick-bridge"
+  if [[ -x "$debug" && "$debug" -nt "$binary" ]]; then binary="$debug"; fi
+fi
+if [[ ! -x "$binary" ]]; then
+  printf '%s\n' '{"ok":false,"code":"ERROR_CODE_UNAVAILABLE","error":"Build Docklet with make -C server lab-build or set DOCKLET_BRIDGE_BIN"}'
+  exit 1
+fi
+exec "$binary" ctl --json "$@"
