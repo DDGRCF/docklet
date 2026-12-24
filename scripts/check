@@ -7,6 +7,8 @@ python3 scripts/check-localizations.py
 ./android/scripts/sync-proto.sh --check
 cmp server/proto/sidekick/v1/remote.proto ios/Rust/proto/remote.proto
 cmp android/core/motion/src/main/resources/docklet/bot_motion.json ios/Packages/BotMotion/Sources/BotMotion/Resources/bot_motion.json
+./scripts/rig-rive --check
+cmp android/app/src/main/res/drawable-nodpi/rig_bunny_still.png ios/Resources/RigPortraits/rig_bunny_still.png
 ./scripts/icons --check
 bash tests/docklet.sh
 bash tests/update.sh
