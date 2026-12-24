@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# 只在临时目录内回放公共合成数据。线上服务、用户记忆和凭据均不参与。
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+root=$PWD
+fixtures=$root/server/fixtures/rig-eval
+revision=fc7ea87f381ddba852e4038da6d8fb1539415ec7
+source_url="https://raw.githubusercontent.com/hindsightai/hindsight/$revision/hindsight-system-evals/fixtures"
+mode=default
+json=false
+for arg in "$@"; do
+    case "$arg" in
+        --offline|--live)
+            [[ $mode == default ]] || { echo '请只选一种运行模式' >&2; exit 2; }
+            mode=$arg ;;
+        --json) json=true ;;
+        -h|--help)
+            echo '用法  ./scripts/rig-eval [--offline | --live] [--json]'
+            echo '默认跑 Rig 三档召回和 SciFact，对照冻结的 Hindsight 实测结果。'
+            echo '--offline 仅跑内置用例。--live 临时启动本机 Hindsight 重新测量，需 uv 和约 3 GiB 临时空间。'
+            echo '--json 将完整 JSON 报告输出到标准输出。'
+            exit 0 ;;
+        *) echo "未知参数 $arg" >&2; exit 2 ;;
+    esac
+done
+for cmd in make jq; do command -v "$cmd" >/dev/null || { echo "缺少 $cmd" >&2; exit 1; }; done
+work=$(mktemp -d /tmp/docklet-rig-bench.XXXXXXXX)
+cleanup() {
+    if declare -F stop_reference >/dev/null; then stop_reference; fi
+    rm -r -- "$work"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+
+fetch() {
+    curl -q -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 150 \
+        --retry 3 --retry-all-errors "$1" -o "$2"
+}
+
+cd "$work"
+if [[ $mode != --offline ]]; then
+    echo '准备官方 SciFact 数据并校验摘要' >&2
+    fetch "$source_url/beir-scifact-bank.zip" papers.zip
+    fetch "$source_url/beir-scifact-slice.json" slice.json
+    sha256sum --check --quiet <<'SUMS'
+e736e2557bddb7fac0668ba5f37f4c3b7a9ef6d8d37f03c78845d2010e758ab8  papers.zip
+b214f4876696a5d4cb51de498c8ee814437fc1b20e10a567e3d671bb8fdd51ac  slice.json
+SUMS
+    unzip -p papers.zip 'documents/*.json' | jq -sc \
+        '[.[] | .id as $doc | .facts[] | {text,doc:$doc,at:(.occurred_start // .event_date // .mentioned_at),type:.fact_type}]' >papers.json
+    jq -ce '.queries' slice.json >queries.json
+fi
+if [[ $mode == --live ]]; then
+    source "$root/scripts/lib/rig-eval-reference.sh"
+    run_reference >&2
+else
+    cp "$fixtures/reference.json" reference.json
+fi
+
+DOCKLET_RIG_EVAL_DIR="$work" make -C "$root/server" rig-eval >&2
+jq -en --arg mode "$mode" --arg revision "$revision" --slurpfile rust measured.json --slurpfile ref reference.json '
+    if ($rust[0].recall["300"]|length)!=19 then error("召回结果不完整") else
+    {revision:$revision,mode:$mode,rig:$rust[0],hindsight:$ref[0]}
+    | if .mode=="--offline" then del(.hindsight.scifact) else . end end' >report.json
+if $json; then cat report.json; exit 0; fi
+jq -r '
+    def passed: [.[] | select(.pass)] | length;
+    def score: (. * 10000 | round / 10000);
+    "Hindsight 对照方式  " + (if .mode=="--live" then "本次本机实测" else "冻结的本机实测结果" end),
+    "干扰条数    Rig    Hindsight",
+    (["0","50","300"][] as $n | "\($n)\t    \(.rig.recall[$n]|passed)/19  \(.hindsight.recall[$n]|passed)/19"),
+    "300 条只测检索索引，实际项目上限 64 条。",
+    "Rig 在 300 条下未通过的用例  " + ([.rig.recall["300"]|to_entries[]|select(.value.pass|not)|.key]|join(", ")),
+    "相似事实三组覆盖（Rig / Hindsight）",
+    (["reworded-repeats","alike-but-distinct","same-subject"][] as $k | "\($k)  \(.rig.pools[$k].covered) / \(.hindsight.pools[$k].covered)"),
+    "相同正文写入四次后的返回条数  \(.rig.pools["same-sentence-four-documents"].returned) / \(.hindsight.pools["same-sentence-four-documents"].returned)",
+    (if .rig.scifact then "SciFact 50 题（Rig / Hindsight）",
+        "首位命中  \((.rig.scifact.n1*50)|round) / \((.hindsight.scifact.n1*50)|round)",
+        "nDCG@5  \(.rig.scifact.n5|score) / \(.hindsight.scifact.n5|score)",
+        "Recall@5  \(.rig.scifact.r5|score) / \(.hindsight.scifact.r5|score)"
+     else "离线模式已跳过 SciFact" end)
+' report.json

@@ -102,6 +102,16 @@ Rig 通过 `recall_memory` 读取按相关性排列的 `results`，可以限定�
 
 这两个工具由 Bridge 在当前项目内执行。具体支持的输入、返回字段和限制见[服务端说明](../server/docs/design-v3.md#rig-记忆工具的输入与输出)。
 
+### 一键评测
+
+在 Linux 开发机的 Docklet 主仓库运行 `./scripts/rig-eval`。默认测本地 Rig 的 19 个召回场景、相似事实和 50 道 SciFact 检索题，对照一份冻结的本机 Hindsight 实测数据。默认会下载并校验约 1.8 MiB 的 SciFact 语料，需 curl、unzip、jq 和服务端构建环境。
+
+- `./scripts/rig-eval --offline` 只用内置合成用例，跳过 SciFact。
+- `./scripts/rig-eval --live` 通过 uv 在临时目录安装 Hindsight，使用本机 ONNX 模型重新测量。需 systemd 用户会话、uv、网络和约 3 GiB 可用临时配额。这个模式通常需要数分钟。
+- `./scripts/rig-eval --json` 输出机器可读的逐题名次，可以和任一模式组合。进度发到标准错误。命令退出时自动删除本次临时目录。
+
+评测只涉及检索。300 条干扰记忆和 SciFact 直接测试索引性能，绕过项目 64 条的持久化上限。详见[测试边界和实测分数](../server/fixtures/rig-eval/README.md)。
+
 ### 保存与删除
 
 - 可以在「长期记忆」手动添加项目约定，或在 Rig 提出候选时点「记住」。候选本身不会自动写入记忆库。原来的用户消息仍属于当前对话。
