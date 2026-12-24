@@ -100,6 +100,8 @@ Android 的 `:core:motion` 和 iOS 本地 Swift Package `BotMotion` 独立计算
 
 ### 用 Pi 配置的模型调用工具
 
+Bridge 已编入 [rig-core 0.47.2](https://github.com/0xPlaygrounds/rig/tree/681638ff4d5d9dc84b115568947da9396a055a5c/crates/rig-core)，直接用它定义工具和校验参数。选择 Pi 路径时无需另装 Rig CLI。模型请求与认证仍由 Pi 处理，工具执行和手机审批由 Bridge 负责。
+
 在工作站上安装 npm 版 Pi 和 Node.js，使用运行 Bridge 的账户在 Pi 里配置好模型。将 `DOCKLET_RIG_PI_MODEL` 设为 `服务商/模型编号`。例如本次验证使用 `commandcode/deepseek/deepseek-v4.1-flash`。只在第一个斜杠处分隔，服务商和模型编号须与本机 Pi 一致。工作站 PATH 中应能找到 node 和 pi，已验证 Pi 1.10.0 的 npm 布局。
 
 - 该选项优先于 Rig CLI。请求发给 Pi 配置的服务商，模型不存在或认证失败时停止，不自动切换到其他服务商。取消此配置可恢复原有 CLI 路径。

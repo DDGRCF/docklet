@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+- Bridge 内置官方 rig-core 的工具定义和参数校验，沿用工作站现有的 Pi 模型配置和手机审批。
 - Rig 可处理 Pi 模型在一条回复中发出的多个工具请求。独立的本地读取并行执行，需要审批的操作仍在手机逐项确认。
 - 复用 docklet-bridge Skill，Agent 和本地脚本可通过 docklet ui 在 Android 展示 A2UI 表单并读取按钮事件。
 - Rig 支持通过 Pi 的模型接口发起原生工具调用，Android 区分回复、查询和执行，拒绝审批后本轮只读。
