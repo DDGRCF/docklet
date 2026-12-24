@@ -2,6 +2,8 @@
 
 ## Rig 工作区
 
+Android 的 [Rig 计划与执行记录](rig.md) 由工作站保存。空闲状态下通过 tasks_supported 显示入口，tasks 获取执行和计划，schedule、pause、resume、cancel 修改计划。Android Hello 声明 rig_alerts_v1 后通过同一加密连接接收无正文提醒，点通知用 locate 按随机任务编号重新定位目录。断线时由工作站继续执行，完全离线的手机在重连后补收。详见[服务端设计](../server/docs/design-v3.md)。
+
 空闲 `state` 快照的 `skills` 提供当前目录的技能名和简介。自动协作的 `send` 可在 `skill` 指定一个名称，Bridge 在接纳前重读并校验。空值保留按需加载行为，正文不进入协议快照。
 
 Bridge 的 `rig_v1` 能力对应 V3 的 `rig` 和 `rig_resp` 两种帧。手机发送协调请求并按目录取快照，原生 Agent 的订阅、审批、重连和历史仍走普通会话路径。协调器在工作站执行工具。工具记录只保存工具名及是否成功。待审批快照额外返回一次性编号和预览，批准和拒绝均需匹配轮次与编号。新手机通过非空 tool_policy 判断能力，旧手机发送空值时只开放原有查询和委派。移交不重启 Agent，Bridge 解除跟进后通过持久化的移交标识通知后续推理。详见 [Rig 使用与数据范围](rig.md)。
