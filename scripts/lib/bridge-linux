@@ -11,7 +11,7 @@ update_bridge() {
   fi
   # 模型目录带修订号，新旧程序可以各自加载配套权重。
   local model=bge-small-en-v1.5-5c38ec7c
-  local assets="$REPO_ROOT/server/assets/rig"
+  local assets="$REPO_ROOT/server/crates/hindsight/assets"
   if [[ ! -d "$dir/$model" ]]; then
     local model_stage
     model_stage=$(mktemp -d "$dir/.bge.XXXXXXXX")

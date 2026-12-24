@@ -2,7 +2,7 @@
 # 只准备固定版本的公开模型，不读取用户记忆或调用模型服务。
 set -euo pipefail
 umask 077
-root="$(cd "$(dirname "$0")/../server/assets/rig" && pwd)"
+root="$(cd "$(dirname "$0")/../server/crates/hindsight/assets" && pwd)"
 rev=5c38ec7c405ec4b44b94cc5a9bb96e735b38267a
 dir="$root/bge-small-en-v1.5-${rev:0:8}"
 offline=0

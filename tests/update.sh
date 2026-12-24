@@ -102,7 +102,7 @@ diff -u "$tmp/expected" "$tmp/actions"
 mkdir -p "$tmp/server/target/release"
 printf candidate >"$tmp/server/target/release/sidekick-bridge"
 model=bge-small-en-v1.5-5c38ec7c
-assets="$tmp/server/assets/rig"
+assets="$tmp/server/crates/hindsight/assets"
 mkdir -p "$assets/$model"
 printf license >"$assets/LICENSE"
 printf tokenizer >"$assets/$model/tokenizer.json"

@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 root=$PWD
-fixtures=$root/server/fixtures/rig-eval
+fixtures=$root/server/crates/hindsight/fixtures
 revision=fc7ea87f381ddba852e4038da6d8fb1539415ec7
 source_url="https://raw.githubusercontent.com/hindsightai/hindsight/$revision/hindsight-system-evals/fixtures"
 mode=default
@@ -29,7 +29,7 @@ if [[ $mode == --offline ]]; then
 else
     "$root/scripts/rig-model"
 fi
-export DOCKLET_RIG_BGE_DIR="$root/server/assets/rig/bge-small-en-v1.5-5c38ec7c"
+export DOCKLET_RIG_BGE_DIR="$root/server/crates/hindsight/assets/bge-small-en-v1.5-5c38ec7c"
 for cmd in make jq; do command -v "$cmd" >/dev/null || { echo "缺少 $cmd" >&2; exit 1; }; done
 work=$(mktemp -d /tmp/docklet-rig-bench.XXXXXXXX)
 cleanup() {
