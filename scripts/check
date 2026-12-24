@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 python3 scripts/check-localizations.py
 ./android/scripts/sync-proto.sh --check
 cmp server/proto/sidekick/v1/remote.proto ios/Rust/proto/remote.proto
+cmp android/core/motion/src/main/resources/docklet/bot_motion.json ios/Packages/BotMotion/Sources/BotMotion/Resources/bot_motion.json
 ./scripts/icons --check
 bash tests/docklet.sh
 bash tests/update.sh
