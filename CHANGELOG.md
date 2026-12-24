@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+- Rig 工作记忆直接使用官方 rig-memory 的 Pi 压缩策略，短对话不再固定在第 17 轮生成摘要。
 - Bridge 内置官方 rig-core 的工具定义和参数校验，沿用工作站现有的 Pi 模型配置和手机审批。
 - Rig 可处理 Pi 模型在一条回复中发出的多个工具请求。独立的本地读取并行执行，需要审批的操作仍在手机逐项确认。
 - 复用 docklet-bridge Skill，Agent 和本地脚本可通过 docklet ui 在 Android 展示 A2UI 表单并读取按钮事件。
