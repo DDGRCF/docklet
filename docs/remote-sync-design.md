@@ -2,6 +2,8 @@
 
 ## Rig 工作区
 
+空闲 state 在 RigResponse.model_catalog 返回已导入、可导入和失效三组配置，RigResponse.model_id 是工作区选择。import_model 只能导入候选项，select_model 只接受已导入的可用编号，remove_model 只撤销本工作区的引用。模型列表不含端点和认证信息，Relay 无需改动。
+
 Android 的 [Rig 计划与执行记录](rig.md) 由工作站保存。空闲状态下通过 tasks_supported 显示入口，tasks 获取执行和计划，schedule、pause、resume、cancel 修改计划。Android Hello 声明 rig_alerts_v1 后通过同一加密连接接收无正文提醒，点通知用 locate 按随机任务编号重新定位目录。断线时由工作站继续执行，完全离线的手机在重连后补收。详见[服务端设计](../server/docs/design-v3.md)。
 
 空闲 `state` 快照的 `skills` 提供当前目录的技能名和简介。自动协作的 `send` 可在 `skill` 指定一个名称，Bridge 在接纳前重读并校验。空值保留按需加载行为，正文不进入协议快照。

@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Features
+- 自动识别的 Rig 模型需要手机确认导入方可使用，移除只撤销当前工作目录的引用。
+- Rig 可按用户授权发现 Pi 的 API 模型，工作站限制网关，Android 支持按工作目录搜索并切换模型。
+- Android 安装包和投屏分包压缩原生库，头像图集改用 WebP，Rust 发布程序裁剪符号表。
 - Rig 统一工具声明与权限检查，Android 可区分模型认证、超时、限流和网络故障，刷新不会重发任务。
 - Rig 改用内置的服务商接口流式回复，移除 Pi 模型通道和 Rig CLI。工作站须设置 `DOCKLET_RIG_MODEL` 与 `DOCKLET_RIG_API_KEY_FILE`。
 - Rig 工作记忆直接使用官方 rig-memory 的 Pi 压缩策略，短对话不再固定在第 17 轮生成摘要。

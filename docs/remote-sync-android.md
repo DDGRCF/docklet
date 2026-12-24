@@ -16,6 +16,8 @@ A2uiFormTest 验证布局、绑定与事件，AppUiTest 使用与 Bridge 共享�
 
 任务卡根据 Bridge 的状态区分已回复（answered）、已查询（checked）和已执行（done）。工作站的 Hello 提供 `rig_v1` 且目录非空时显示入口。Compose 页面按 Bridge 和目录切换作用域，进入前台时请求状态，工作中约每 1.1 秒刷新。Bridge 将同轮草稿作为快照末尾的 assistant 行返回，下一份快照可更新或撤销草稿。审批与任务结果只认正式状态。推荐开关默认关闭，打开后按当前轮次请求，输入变更或发送时关闭。发送请求须明确指定 tool_policy，展开输入框可以选只读、逐次确认或自动编辑。审批绑定提案快照，追加指令与停止操作绑定正在运行的轮次。按时间显示 RigLine 中的 tool 和 tool_error 记录，仅翻译已知的工具名。转为独立会话需匹配轮次、会话、对话编号和独立状态后才跳转。操作和限制见 [Rig](rig.md)。
 
+Android 通过空闲 state 的 RigResponse.model_catalog 区分候选配置、已导入模型和失效记录，使用 model_id 标记当前选择。刷新只读状态。导入、切换与移除必须先确认，分别发送 import_model、select_model 和 remove_model，并带上当前 turn_id。发送和推荐还会带上选定的编号，防止另一个设备修改选择后误发。客户端不读取密钥或端点。
+
 模型故障使用 RigResponse.notice 的固定类别，手机按本地语言显示提示。模型认证、超时、限流和工作站网络错误与手机无法连接 Bridge 分开处理。切回前台读回快照时会清除旧的连接错误。自动刷新成功不能证明上次发送或审批成功，操作失败提示会保留。「刷新」只发 state。恢复时用新快照替换对话，不补发 send、approve 或 steer。详见 [Bridge 错误分类](../server/docs/design-v3.md#rig-原生模型与工具调用)。
 
 ## 会话信息和下载进度

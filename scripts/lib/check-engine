@@ -14,6 +14,13 @@ signature() {
 cert=$(signature "$base")
 [[ "$cert" =~ ^[a-f0-9]{64}$ && "$cert" == "$(signature "$engine")" ]] || { echo "Engine signing certificate mismatch" >&2; exit 1; }
 "$tools/zipalign" -c -P 16 4 "$engine"
+for part in "$base" "$engine"; do
+  manifest=$("$tools/aapt2" dump xmltree --file AndroidManifest.xml "$part")
+  if grep -Eq 'android:extractNativeLibs.*=false' <<<"$manifest"; then
+    echo "Compressed native libraries require extraction at install time" >&2
+    exit 1
+  fi
+done
 info=$("$tools/aapt2" dump badging "$base")
 code=$(sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p" <<< "$info")
 split=$("$tools/aapt2" dump badging "$engine")
@@ -21,6 +28,10 @@ split=$("$tools/aapt2" dump badging "$engine")
 python3 - "$base" "$engine" "$name" <<'PY'
 import hashlib, sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as base, zipfile.ZipFile(sys.argv[2]) as engine:
+    for part in (base, engine):
+        libs = [i for i in part.infolist() if i.filename.startswith("lib/") and i.filename.endswith(".so")]
+        if not libs or any(i.compress_type != zipfile.ZIP_DEFLATED for i in libs):
+            raise SystemExit("Expected compressed native libraries")
     digest = "video.sha256"
     expect = {"lib/arm64-v8a/libjingle_peerconnection_so.so"}
     if {i for i in engine.namelist() if i.startswith("lib/")} != expect or any(i.endswith(".dex") for i in engine.namelist()):

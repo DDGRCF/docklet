@@ -103,10 +103,19 @@ Android 的 `:core:motion` 和 iOS 本地 Swift Package `BotMotion` 独立计算
 Bridge 内置 [rig-core 0.47.2](https://github.com/0xPlaygrounds/rig/tree/681638ff4d5d9dc84b115568947da9396a055a5c/crates/rig-core)。Bot 的对话、工具决策、推荐、摘要和记忆反思都使用同一个模型。Pi 仍可作为独立 Agent 接受派工。
 
 1. 在工作目录之外准备一个只有 Bridge 账户能读取的普通文件，权限建议为 0600。文件只放一枚 API 密钥，最多 4096 字节，不使用符号链接。请勿将密钥写入命令行、聊天或版本库。
-2. 在 Bridge 启动环境中设置 `DOCKLET_RIG_MODEL`，格式为 `deepseek/<模型编号>`。服务商前缀可选 `deepseek`、`openai`、`anthropic`、`gemini`，模型编号使用服务商开通的实际名称。
+2. 在 Bridge 启动环境中设置 `DOCKLET_RIG_MODEL`，格式为 `deepseek/<模型编号>`。服务商前缀使用 Rig 注册表中支持密钥认证的 HTTPS 预设，例如 `deepseek`、`openai`、`anthropic`、`gemini`、`openrouter`、`groq` 或 `mistral`。模型编号使用服务商开通的实际名称。
 3. 设置 `DOCKLET_RIG_API_KEY_FILE` 指向密钥文件的绝对路径，例如 `/etc/docklet/rig.key`。确保工作站有可执行的 `/usr/bin/curl` 和系统 CA 证书。配置生效后重新连接工作站。
 
-Bridge 只访问对应的官方 HTTPS 地址。原 Pi 模型和 Rig CLI 配置已移除，不会导入现有登录信息或切换服务商。配置缺失时 Bridge 不提供 Rig 入口。实际请求时才会验证密钥和模型权限。
+### 发现本机模型并在 Android 上选择
+
+工作站也可以单独启用 Pi 模型发现。默认关闭。只在当前用户的 Bridge 服务环境设置 `DOCKLET_RIG_PI_DIR`，指向该账户拥有的 Pi 配置目录绝对路径，目录权限为 0700。Bridge 读取 `models.json` 中的模型和内联 API 密钥，可从 `auth.json` 识别官方服务商的 `api_key` 授权。没有本地模型列表时，使用 Rig 内置目录中支持工具且未弃用的候选项。不会运行 Pi、执行取密钥命令、复制 OAuth 会话或从其他进程提取登录信息。候选列表只表明工作站已配置，实际权限和额度由服务商决定。
+
+使用自定义 Chat Completions 网关时，另设 `DOCKLET_RIG_PI_GATEWAYS`，内容是服务商名到完整 HTTPS 基地址的 JSON 对象，例如 `{"team":"https://models.example/v1"}`。仅当 Pi 的同名服务商使用 `openai-completions`、基地址匹配且自带授权时可用。手机和项目文件都不能指定服务地址。
+
+1. 首次进入 Rig，点「从工作站导入」。已导入过模型时，从「更多操作 → 选择模型 → 从工作站导入」进入。候选列表根据工作站本机配置生成。列表较长时可搜索服务商或模型，点刷新会重新识别。
+2. 点候选项并确认「导入并使用」。工作站只保存此工作目录的模型编号和选择。来源的默认项只影响排序。未导入时，对话、推荐和计划任务都无权使用候选模型。导入过程不发送提问，不调用模型。
+3. 在「选择模型」里点已导入的模型可切换，点右侧的移除按钮可撤销。当前模型被移除后必须重新选择，原工作站配置不会删除。失效的授权会单独标出，禁止自动改用其他模型。
+4. 变更只在空闲时生效。当前草稿保留，下一轮对话、推荐、摘要、记忆反思和计划任务使用新选择。服务商可能收到该目录的相关对话和工具上下文。
 
 ### 查看执行过程
 

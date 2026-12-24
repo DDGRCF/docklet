@@ -121,6 +121,6 @@ scripts/lib/publish-android "$tag" "/tmp/sidekick-deploy/$tag" DDGRCF/sidekick.a
 
 ## 可选投屏组件
 
-正式版将 WebRTC arm64 原生库放在 config.webrtc 分包 sidekick-video.apk 中。主 APK 不包含端侧推理库。
+正式版将 WebRTC arm64 原生库放在 config.webrtc 分包 sidekick-video.apk 中。主 APK 不包含端侧推理库。正式主包和视频分包对原生库使用 DEFLATE 压缩，由系统在安装时解压。减小的是下载体积，设备需要额外的解压空间。签名后检查两个包的原生库压缩方式与分包摘要。
 
 用户只安装主 APK。首次投屏时可下载或导入同版本视频分包，按系统提示确认。应用内更新会保留已安装的投屏组件。旧版已安装推理分包的设备如因缺少该资产无法自动升级，可手动安装新主包，按需重新安装投屏组件。
