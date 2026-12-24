@@ -13,6 +13,8 @@ MessageWriterTest
 OptimisticPromptMatcherTest
 PasteSuggestionTest
 ResumeRetryTest
+RigMentionTest
+RigWorkspaceTest
 SessionConfigReadTest
 RuntimeRequestsTest
 StreamingReconnectTest

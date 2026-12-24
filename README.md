@@ -60,6 +60,7 @@ cd docklet
 
 ## 工程入口
 
+- [在手机上用 Rig 协调 Agent](docs/rig.md)
 - [远程同步设计](docs/remote-sync-design.md)
 - [图标源文件](assets/docklet.svg) · `./scripts/icons --ios` 同步双端资源
 - [更新记录](CHANGELOG.md)
