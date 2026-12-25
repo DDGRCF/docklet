@@ -65,7 +65,7 @@ set -eu
 name=${0##*/}
 echo "$name${*:+ $*}" >>"$HOME/actions"
 case "$name" in
-  make|docker|rig-model|check-boundaries|sync-proto.sh|test-release.sh|icons) ;;
+  make|docker|check-boundaries|sync-proto.sh|test-release.sh|icons) ;;
   systemctl|systemd-run) [[ ${MOCK_BRIDGE:-0} == 1 ]] ;;
   android-build)
     if [[ ${FAIL_ANDROID:-0} == 1 ]]; then exit 27; fi
@@ -76,7 +76,7 @@ esac
 SH
 chmod +x "$tmp/bin/record"
 for name in make docker ssh scp systemctl systemd-run adb; do ln -s record "$tmp/bin/$name"; done
-for path in scripts/rig-model scripts/check-boundaries scripts/icons scripts/lib/android-build server/deploy/test-release.sh android/scripts/sync-proto.sh; do
+for path in scripts/check-boundaries scripts/icons scripts/lib/android-build server/deploy/test-release.sh android/scripts/sync-proto.sh; do
   ln -s "$tmp/bin/record" "$tmp/$path"
 done
 export PATH="$tmp/bin:$PATH"
@@ -84,7 +84,6 @@ export PATH="$tmp/bin:$PATH"
 cat >"$tmp/expected" <<'END'
 check-boundaries
 sync-proto.sh --check
-rig-model --offline
 docker image inspect oms-rust-tests:local
 make verify
 make lab-build
