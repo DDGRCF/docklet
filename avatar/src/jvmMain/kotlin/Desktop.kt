@@ -1,4 +1,5 @@
 import dev.ddgrcf.sidekick.motion.*
+import dev.ddgrcf.sidekick.motion.behavior.*
 import dev.ddgrcf.sidekick.motion.growth.Activity
 import dev.ddgrcf.sidekick.motion.growth.Growth
 import java.awt.*
@@ -16,12 +17,35 @@ private class Stage : JPanel() {
     private val slots = intArrayOf(36, 20, 5)
     private val members = MutableList(3) { Growth(321 + it) }
     private val cast = MutableList(3) { PixelStack.character(slots[it], members[it]) }
-    var mode = Scene.AUTO
-    var cue = Cue.NEUTRAL
+    private val visit = Visit()
+    private val minds = List(3) { CompanionMind() }
+    private var start = 0L
     var time = 0L
+    private var room = newRoom()
+    private fun newRoom(): RoomSession {
+        start = time
+        return RoomSession(members.mapIndexed { i, growth -> RoomMember(i.toString(), growth, minds[i]) }, visit)
+    }
+    var mode = Scene.AUTO
+        set(value) {
+            field = value
+            room = newRoom()
+        }
+    var cue = Cue.NEUTRAL
+        set(value) {
+            field = value
+            when (value) {
+                Cue.SUCCESS -> minds[0].record(Experience.PASS, time)
+                Cue.SETBACK -> minds[0].record(Experience.FAIL, time)
+                Cue.DISCOVERY -> minds[0].record(Experience.DISCOVER, time)
+                Cue.REST -> minds[0].record(Experience.BREAK, time)
+                else -> Unit
+            }
+            room = newRoom()
+        }
 
     init {
-        preferredSize = Dimension(768, 304)
+        preferredSize = Dimension(768, 320)
         background = Color(0xEEF2F9)
     }
 
@@ -32,17 +56,21 @@ private class Stage : JPanel() {
 
     fun train(index: Int, kind: Activity) {
         members[index] = members[index].experience(kind)
+        minds[index].learn(kind, time)
         choose(index, slots[index])
+        room = newRoom()
     }
 
     override fun paintComponent(g: Graphics) {
         super.paintComponent(g)
-        val beat = (time / SharedRoom.BEAT_MS).toInt()
-        val local = time % SharedRoom.BEAT_MS
-        val moves = SharedRoom.perform(mode, cue, members, beat)
+        val beat = ((time - start) / SharedRoom.BEAT_MS).toInt()
+        val local = (time - start) % SharedRoom.BEAT_MS
+        val moves = room.step(mode, cue, beat, time)
         val reach = sin(PI * (local / 1200.0).coerceIn(0.0, 1.0))
         for ((i, actor) in cast.withIndex()) {
             val move = moves[i]
+            val feeling = minds[i].feeling(time)
+            tracks[i].feeling = feeling
             val pose = tracks[i].sample(actor, move.action, time, StackInteraction(lookX = move.approach * 2f),
                 offsetMs = i * 431L, localMs = local)
             PixelStack.render(actor, pose, pixels)
@@ -52,12 +80,18 @@ private class Stage : JPanel() {
             g.color = Color(0x273555)
             val text = move.line?.let { lines[it.ordinal] } ?: actor.id
             g.drawString(text, center - g.fontMetrics.stringWidth(text) / 2, 26)
+            val status = feelings[feeling.ordinal] + if (i == 0) "" else
+                " · " + levels[visit.bond("0", i.toString()).level.ordinal]
+            g.drawString(status, center - g.fontMetrics.stringWidth(status) / 2, 303)
         }
     }
 }
 
 private val lines = listOf("今天好吗？", "有新发现！", "搞定啦！", "有点卡住了", "歇一会儿？",
-    "挺好的！", "说来听听", "好样的！", "一起看看", "我去泡茶", "接招！")
+    "挺好的！", "说来听听", "好样的！", "一起看看", "我去泡茶", "接招！", "又见面啦！", "一起玩吧！",
+    "想你啦！", "有我在呢", "再来一局！", "吃点什么？", "分你一半！")
+private val feelings = listOf("很放松", "想探索", "很开心", "有点担心", "想歇歇")
+private val levels = listOf("初识", "熟悉", "挚友")
 
 fun main() = SwingUtilities.invokeLater {
     val stage = Stage()
@@ -67,7 +101,10 @@ fun main() = SwingUtilities.invokeLater {
         val g = canvas.createGraphics()
         for (mode in Scene.entries) {
             stage.mode = mode
-            repeat(12) { stage.time += 200; stage.paint(g) }
+            repeat(10) {
+                stage.time += SharedRoom.BEAT_MS
+                stage.paint(g)
+            }
         }
         g.dispose()
         return@invokeLater
