@@ -51,15 +51,27 @@ private class Stage : JPanel() {
 
     fun inspector() = ModelInspector(cast.first())
 
+    var compare = false
+        set(value) {
+            field = value
+            refreshCast()
+        }
+
+    private fun refreshCast() {
+        for (i in cast.indices) {
+            cast[i] = PixelStack.character(if (compare) slots[0] else slots[i], members[i])
+        }
+    }
+
     fun choose(index: Int, slot: Int) {
         slots[index] = slot
-        cast[index] = PixelStack.character(slot, members[index])
+        refreshCast()
     }
 
     fun train(index: Int, kind: Activity) {
         members[index] = members[index].experience(kind)
         minds[index].learn(kind, time)
-        choose(index, slots[index])
+        refreshCast()
         room = newRoom()
     }
 
@@ -98,6 +110,8 @@ private val levels = listOf("初识", "熟悉", "挚友")
 fun main() = SwingUtilities.invokeLater {
     val stage = Stage()
     if (GraphicsEnvironment.isHeadless()) {
+        stage.choose(0, 27)
+        stage.compare = true
         stage.setSize(stage.preferredSize)
         val canvas = BufferedImage(stage.width, stage.height, BufferedImage.TYPE_INT_ARGB)
         val g = canvas.createGraphics()
@@ -108,6 +122,8 @@ fun main() = SwingUtilities.invokeLater {
                 stage.paint(g)
             }
         }
+        stage.compare = false
+        stage.choose(0, 36)
         val inspector = stage.inspector()
         inspector.setSize(inspector.preferredSize)
         inspector.paint(g)
@@ -120,6 +136,7 @@ fun main() = SwingUtilities.invokeLater {
     slot.selectedIndex = 36
     slot.addActionListener { stage.choose(0, slot.selectedIndex) }
     controls.add(slot)
+    controls.add(JCheckBox("同款对照").apply { addActionListener { stage.compare = isSelected } })
     controls.add(JButton("近景").apply { addActionListener { stage.inspector().open(window) } })
     for ((index, label) in listOf("学习", "锻炼", "陪伴").withIndex()) {
         controls.add(JButton(label).apply { addActionListener { stage.train(0, Activity.entries[index]) } })

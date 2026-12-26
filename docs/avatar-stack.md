@@ -4,6 +4,8 @@ Android 和桌面共用 [core:motion](../android/core/motion/src/main/kotlin/dev
 
 | 模块 | 实施方式 |
 | --- | --- |
+| `Temperament`、`CompanionMind` | 用养成种子确定好奇心、活跃度和亲近感，按习惯和情绪选动作，避开最近两到三次选择。 |
+| `GestureVariation` | 每次动作开始时确定方向、幅度和节奏，视线先行，头和耳朵跟随，闭环动作按时结束。 |
 | `SculptCubeHeads` | 按角色 ID 组装头壳、五官和可动部件。 |
 | `BeveledBox` | 为头壳和屏幕切出窄倒角，复用顶点，剔除背面。 |
 | `SculptCanvas` | 按面法线分级着色，用深度差压暗接触边缘。常规头像用 256 × 256，近景用 384 × 384。 |
@@ -21,5 +23,6 @@ Android 和桌面共用 [core:motion](../android/core/motion/src/main/kotlin/dev
 ```
 
 - 对照[样图](avatar-heads.png)检查 `avatar/build/heads.png` 的轮廓、眼睛和关节连接。
-- 运行 `./android/gradlew -p avatar desktop`，选择 `head_bot` 或 `head_kitty`，点击「近景」。转动视角后分别拖动左右部件，确认松手回弹。
+- 运行 `./android/gradlew -p avatar desktop`，选 `head_bot`，勾选「同款对照」并切到「各忙各的」，检查三个角色的动作差异。
+- 打开「近景」，转动视角后分别拖动左右天线，确认松手回弹。
 - 对比同机基准的单帧绘制时间和分配量。
