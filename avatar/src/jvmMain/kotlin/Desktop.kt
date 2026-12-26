@@ -49,6 +49,8 @@ private class Stage : JPanel() {
         background = Color(0xEEF2F9)
     }
 
+    fun inspector() = ModelInspector(cast.first())
+
     fun choose(index: Int, slot: Int) {
         slots[index] = slot
         cast[index] = PixelStack.character(slot, members[index])
@@ -106,6 +108,9 @@ fun main() = SwingUtilities.invokeLater {
                 stage.paint(g)
             }
         }
+        val inspector = stage.inspector()
+        inspector.setSize(inspector.preferredSize)
+        inspector.paint(g)
         g.dispose()
         return@invokeLater
     }
@@ -115,6 +120,7 @@ fun main() = SwingUtilities.invokeLater {
     slot.selectedIndex = 36
     slot.addActionListener { stage.choose(0, slot.selectedIndex) }
     controls.add(slot)
+    controls.add(JButton("近景").apply { addActionListener { stage.inspector().open(window) } })
     for ((index, label) in listOf("学习", "锻炼", "陪伴").withIndex()) {
         controls.add(JButton(label).apply { addActionListener { stage.train(0, Activity.entries[index]) } })
     }
@@ -132,7 +138,7 @@ fun main() = SwingUtilities.invokeLater {
     window.isVisible = true
     val start = System.nanoTime()
     Timer(50) {
-        if (window.state != Frame.ICONIFIED) {
+        if (window.state != Frame.ICONIFIED && window.isActive) {
             stage.time = (System.nanoTime() - start) / 1_000_000
             stage.repaint()
         }

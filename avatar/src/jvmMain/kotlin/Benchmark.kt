@@ -19,7 +19,23 @@ fun main() {
     fun rotate(actor: PixelCharacter) {
         for (p in poses) PixelStack.render(actor, p, pixels)
     }
-    repeat(8) { for (actor in scene) rotate(actor) }
+    val preview = ModelPreview()
+    val closeUp = ModelView.DEFAULT.transform(0.5f, 0.5f, 1.4f)
+    fun inspect() {
+        for (pose in poses) preview.render(scene.last(), pose, closeUp)
+    }
+    repeat(8) {
+        for (actor in scene) rotate(actor)
+        inspect()
+    }
+    val detailTimes = LongArray(11)
+    for (i in detailTimes.indices) {
+        val start = System.nanoTime()
+        inspect()
+        detailTimes[i] = System.nanoTime() - start
+    }
+    detailTimes.sort()
+    println("芽芽 ${ModelPreview.SIZE}px 近景  每帧 ${detailTimes[5] / poses.size / 1000} µs")
     for (actor in scene) {
         val batches = LongArray(11)
         val before = allocated()
