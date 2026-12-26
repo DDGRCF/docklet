@@ -24,12 +24,24 @@ internal class ModelInspector(private val actor: PixelCharacter) : JPanel() {
         preferredSize = Dimension(side, side)
         val gestures = object : MouseAdapter() {
             private var previous = Point()
-            override fun mousePressed(e: MouseEvent) { previous = e.point }
+            private var grabbed = false
+            override fun mousePressed(e: MouseEvent) {
+                previous = e.point
+                grabbed = SwingUtilities.isLeftMouseButton(e) &&
+                    preview.beginDrag(e.x.toFloat() / width, e.y.toFloat() / height)
+            }
+            override fun mouseReleased(e: MouseEvent) {
+                if (grabbed) preview.endDrag()
+                grabbed = false
+            }
             override fun mouseDragged(e: MouseEvent) {
                 val dx = (e.x - previous.x).toFloat() / width
                 val dy = (e.y - previous.y).toFloat() / height
-                camera = if (SwingUtilities.isRightMouseButton(e)) camera.transform(0.5f, 0.5f, 1f, dx, dy)
-                    else camera.orbit(dx, dy)
+                when {
+                    grabbed -> preview.dragBy(dx, dy)
+                    SwingUtilities.isRightMouseButton(e) -> camera = camera.transform(0.5f, 0.5f, 1f, dx, dy)
+                    else -> camera = camera.orbit(dx, dy)
+                }
                 previous = e.point
                 repaint()
             }
@@ -40,6 +52,7 @@ internal class ModelInspector(private val actor: PixelCharacter) : JPanel() {
             }
             override fun mouseClicked(e: MouseEvent) {
                 if (e.clickCount >= 2) {
+                    preview.endDrag(false)
                     camera = ModelView.DEFAULT
                     until = 0L
                 } else {
@@ -65,7 +78,8 @@ internal class ModelInspector(private val actor: PixelCharacter) : JPanel() {
         val dialog = JDialog(owner, "模型近景 · ${actor.id}", Dialog.ModalityType.DOCUMENT_MODAL)
         dialog.defaultCloseOperation = JDialog.DISPOSE_ON_CLOSE
         dialog.add(this)
-        dialog.add(JLabel("拖动旋转 · 滚轮缩放 · 右键平移 · 点按互动 · 双击复位", JLabel.CENTER), BorderLayout.SOUTH)
+        val drag = if (ModelPreview.hasJoints(actor.id)) "可拖耳朵或天线" else "拖动旋转"
+        dialog.add(JLabel("$drag · 滚轮缩放 · 右键平移 · 双击复位", JLabel.CENTER), BorderLayout.SOUTH)
         dialog.isResizable = false
         dialog.pack()
         dialog.setLocationRelativeTo(owner)

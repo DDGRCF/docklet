@@ -6,7 +6,7 @@ import kotlin.math.PI
 
 /** 比较同一渲染入口、64 个视角下的 CPU 软件绘制，不含 UI 和位图上传。 */
 fun main() {
-    val scene = listOf(PixelStack.character(18), PixelStack.character(36, Growth(321, 30, 350, 250, 300)))
+    val scene = listOf(PixelStack.character(27), PixelStack.character(28), PixelStack.character(18), PixelStack.character(36, Growth(321, 30, 350, 250, 300)))
     val poses = Array(64) { i ->
         val angle = (2 * PI * i / 64).toFloat()
         StackPose(yaw = angle, elapsedSec = angle, animSec = angle)
