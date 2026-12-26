@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+- Android 像素玩偶升级为原生 256×256 3D 精雕软光栅引擎（`SculptCanvas` / `SculptFigurines` / `SculptCreatures` / `SculptBlocks` / `SculptCubeHeads`），对称四批共 **36 只**形象（人形 9 / 神兽 9 / 重装方块 9 / 方块大头 9），支持东方真龙 Follow-the-Leader 轨迹行波与连续平行输运 `Basis3.transport`、全局单调时钟 `animSec`、各物种真实运动学与四大性格差异化动作/睡姿（含骑士五段连续刺剑、赤凤新月弧翼、灵鹿大跨步跃跑、九尾前绕包身尾）、`zBias` 眼部防遮挡、27 只归一化取景缩放、对话页顶栏居中对齐与 `AvatarPhysics` 位移收紧。
 - Android 像素玩偶全面升级为 128×128 正交射线渲染悬浮玩偶（通知栏 256×256），新增 9 物种专属招牌动作、4 个全身运动动作（45 入口）、同源像素破界粒子（器官锚点发射）、闭环 `MotionClip` + 阻尼弹簧动画管线、`AgentAvatarHub` 内外列表/详情实时共享同步，以及基于重力/陀螺仪的 `AvatarPhysics` 四态物理（打滑/扒边抓握单摆晃荡/翻正落地缓冲）。
 - Android 新增 Room v9 本地快照缓存（持久化额度、Hello 工具/工作区/能力与会话模型配置，并防止瞬态空标题/空预览覆盖已有缓存，冷启动与切换会话先秒开旧值再静默刷新）。
 - iOS 与 Android 均已升级为独立 96×96 高清混合堆叠像素头像模块（t3ssel8r 风格深度+法线 G-buffer、冷暖 3 阶 Cel 光照与受光彩色描边，9 套不同动物/机器人独立体素剪影与 40 个实时动作，详见 docs/pixel-avatar-hd.md，仅对单个已设置的会话生效，未设置保持原图标，通知同步显示 192×192 对应状态像素头像，支持点击特效/连戳晕眩/盯打字光标与 360° 拖动预览）；移除两端及 Bridge 的 Rig 协调功能与 Rive 依赖。
