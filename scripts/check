@@ -11,3 +11,4 @@ cmp android/core/motion/src/main/resources/docklet/bot_motion.json ios/Packages/
 bash tests/docklet.sh
 bash tests/update.sh
 bash tests/release.sh
+bash tests/install.sh

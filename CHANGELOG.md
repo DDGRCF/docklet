@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+- 新增 Linux 一键安装脚本和 AI 安装说明，从 Docklet 统一发布页下载并校验 Bridge 和 Relay。
 - 将头像引擎切换为私有子模块 `avatar`，由主仓固定版本。安装预编译程序无需拉取头像源码。
 - 发布 [Android 0.3.76（92）](https://github.com/DDGRCF/sidekick.android/releases/tag/v0.3.76)，整合头像养成与动作变化、会话缓存、上下文用量补读和原生插话排队。
 - 头像按个体和养成经历形成性格，待机动作会避开近期重复，视线、探头、蓄势和停顿随性格变化。

@@ -8,6 +8,8 @@
 
 ## 从这里开始
 
+**[让 AI 安装 Bridge 或 Relay](docs/install.md)** · [统一下载 Android、Bridge 和 Relay](https://github.com/DDGRCF/docklet/releases/latest)
+
 - **Android** 可从[发布页](https://github.com/DDGRCF/sidekick.android/releases)下载已发布的版本。开发分支的功能可能尚未发布。
 - **iPhone 和 iPad** 见[客户端说明](https://github.com/DDGRCF/sidekick.ios/blob/main/README.md)，含离线示例和安装步骤。
 - **Mac 开发预览** 面向 Apple Silicon 的菜单栏 Bridge 与投屏工作进程，尚待真机验收。见[构建和权限说明](macos/README.md)。
