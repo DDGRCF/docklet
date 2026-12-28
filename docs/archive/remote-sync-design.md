@@ -180,8 +180,8 @@ sidekick.nvim/                       主仓库（nvim 插件 + 文档）
 │   │   ├── remote-sync-design.md    ← 本文档（总纲）
 │   │   ├── remote-sync-server.md    ← Go 技术栈子文档
 │   │   └── remote-sync-android.md   ← Android 技术栈子文档
-│   ├── android/                     submodule → DDGRCF/sidekick.android
-│   └── server/                      submodule → DDGRCF/sidekick.server
+│   ├── android/                     submodule → DDGRCF/docklet.android
+│   └── server/                      submodule → DDGRCF/docklet.server
 │       ├── proto/sidekick/v1/remote.proto   ← L3 协议（权威）
 │       └── …                            （详细布局见 server 文档 §2）
 ├── lua/sidekick/cli/ …              nvim 插件（已有）

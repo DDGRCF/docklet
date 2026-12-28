@@ -3,7 +3,7 @@
 # sidekick 远程同步 — Server 技术栈（relay + bridge）
 
 > 总纲：`remote-sync-design.md`（先读它，本文档只管 `app/server` 仓库内的实现细节）。
-> 仓库：`github.com/DDGRCF/sidekick.server`（sidekick.nvim 的 `app/server` submodule）。
+> 仓库：`github.com/DDGRCF/docklet.server`（sidekick.nvim 的 `app/server` submodule）。
 >
 > 本文档覆盖：bridge 守护进程、relay 服务器、两者共用的协议/加密层、部署与验收。
 > **改动任何实现前，先核实总纲与本文件中的"真实存储格式/真实命令"，不要凭记忆写解析器。**

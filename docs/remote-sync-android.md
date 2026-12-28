@@ -99,7 +99,7 @@ v5 只接收第一条视频媒体的候选，必须从该段读取唯一非空 M
 投屏收到电脑授权进度后立即改为准备画面提示，该阶段从首次确认授权开始限时 30 秒，重复等待不延长。画面准备阶段失败后，用户点重新连接可保持原键鼠权限请求，改用 VP8 尝试连接。会话诊断中的 [desktop.preview] 只记录阶段、耗时和模式，不记录画面、地址、授权或协商内容。
 
 > 总纲：`remote-sync-design.md`（先读它）。本文档只管 `android` 仓库
-> （`github.com/DDGRCF/sidekick.android`，Docklet 的子模块）内的实现。
+> （`github.com/DDGRCF/docklet.android`，Docklet 的子模块）内的实现。
 > 协议以 `../server/proto/sidekick/v1/remote.proto` 为权威，本文档不写协议语义。
 
 ## 2026-12-22　投屏与应用切换

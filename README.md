@@ -10,10 +10,10 @@
 
 **[让 AI 安装 Bridge 或 Relay](docs/install.md)** · [统一下载 Android、Bridge 和 Relay](https://github.com/DDGRCF/docklet/releases/latest)
 
-- **Android** 可从[发布页](https://github.com/DDGRCF/sidekick.android/releases)下载已发布的版本。开发分支的功能可能尚未发布。
-- **iPhone 和 iPad** 见[客户端说明](https://github.com/DDGRCF/sidekick.ios/blob/main/README.md)，含离线示例和安装步骤。
+- **Android** 可从[发布页](https://github.com/DDGRCF/docklet/releases)下载已发布的版本。开发分支的功能可能尚未发布。
+- **iPhone 和 iPad** 见[客户端说明](https://github.com/DDGRCF/docklet.ios/blob/main/README.md)，含离线示例和安装步骤。
 - **Mac 开发预览** 面向 Apple Silicon 的菜单栏 Bridge 与投屏工作进程，尚待真机验收。见[构建和权限说明](macos/README.md)。
-- **工作站** 运行 Bridge，管理 AI 会话、终端和文件。Relay 连接已配对的设备。参阅[连接与验证](https://github.com/DDGRCF/sidekick.server/blob/rust/docs/verification.md)及[运行方式](docs/remote-sync-design.md)。
+- **工作站** 运行 Bridge，管理 AI 会话、终端和文件。Relay 连接已配对的设备。参阅[连接与验证](https://github.com/DDGRCF/docklet.server/blob/rust/docs/verification.md)及[运行方式](docs/remote-sync-design.md)。
 
 ## 本地 CLI
 

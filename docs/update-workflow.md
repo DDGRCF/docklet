@@ -111,12 +111,12 @@ OOMPolicy=continue
 
 1. 递增 versionCode 和 versionName。运行测试、发布检查、R8 与正式签名构建。构建失败且版本文件没有被另外编辑时恢复原版本。
 2. 检查主 APK 与视频分包的应用 ID、版本和签名一致，核对视频原生库和摘要。两个 APK 及其 SHA-256 文件位于 /tmp/sidekick-deploy/vX.Y.Z/。
-3. 提交版本号并打标签，将 Android 的 rust 分支和标签原子推送到 DDGRCF/sidekick.android。不会推送主仓库或 Bridge，也不会替换工作站服务。
+3. 提交版本号并打标签，将 Android 的 rust 分支和标签原子推送到 DDGRCF/docklet.android。不会推送主仓库或 Bridge，也不会替换工作站服务。
 4. 创建 GitHub 草稿并上传四份资产，核对远端长度和摘要后才公开并设为最新版。已有正式版本不覆盖。若标签已推送且上传失败，保留原工作区和暂存文件，按下列方式重试同一个草稿，避免重复增加版本号。
 
 ```bash
 tag=v0.3.27
-scripts/lib/publish-android "$tag" "/tmp/sidekick-deploy/$tag" DDGRCF/sidekick.android
+scripts/lib/publish-android "$tag" "/tmp/sidekick-deploy/$tag" DDGRCF/docklet.android
 ```
 
 ## 可选投屏组件

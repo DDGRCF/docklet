@@ -1,14 +1,14 @@
 [submodule "android"]
 	path = android
-	url = https://github.com/DDGRCF/sidekick.android.git
+	url = https://github.com/DDGRCF/docklet.android.git
 	branch = rust
 [submodule "ios"]
 	path = ios
-	url = https://github.com/DDGRCF/sidekick.ios.git
+	url = https://github.com/DDGRCF/docklet.ios.git
 	branch = main
 [submodule "server"]
 	path = server
-	url = https://github.com/DDGRCF/sidekick.server.git
+	url = https://github.com/DDGRCF/docklet.server.git
 	branch = rust
 [submodule "avatar"]
 	path = avatar
