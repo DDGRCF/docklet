@@ -10,3 +10,7 @@
 	path = server
 	url = https://github.com/DDGRCF/sidekick.server.git
 	branch = rust
+[submodule "avatar"]
+	path = avatar
+	url = ../docklet.avatar.git
+	branch = main
