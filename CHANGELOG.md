@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+- 破坏性变更：v0.3.84 的 Android、Bridge 和 Relay 需配套升级。Linux 安装脚本使用 Docklet 文件名和服务名，支持用 `docklet setup` 扫码配对。
 - Android、iOS、Server 和 Avatar 子模块统一使用 docklet 仓库前缀，主仓 Release 汇总安装程序、协议版本和摘要。
 - 新增 Linux 一键安装脚本和 AI 安装说明，从 Docklet 统一发布页下载并校验 Bridge 和 Relay。
 - `scripts/pack` 按 Android 版本配套发布 Linux x86-64 Bridge 和 Relay，校验协议与 GitHub 附件摘要，支持草稿续传。
