@@ -2,50 +2,80 @@
 # Docklet Linux 首次安装。下载阶段只访问公开 Release，不读取 GitHub 凭据。
 set -euo pipefail
 umask 077
-die() { echo "安装停止：$*" >&2; exit 1; }
-usage() { echo '用法：./install.sh bridge|relay|all [--version vX.Y.Z] [--check]'; }
-case ${1:-} in
-  bridge|relay) kinds=("$1") ;;
-  all) kinds=(bridge relay) ;;
-  -h|--help) usage; exit 0 ;;
-  *) usage >&2; exit 2 ;;
-esac
-shift
+locale=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
+case ${locale,,} in zh|zh[-_.@]*) lang=zh ;; *) lang=en ;; esac
+say() {
+  if [[ $lang == zh ]]; then printf '%s\n' "$1"
+  else printf '%s\n' "$2"; fi
+}
+die() { say "安装停止，$1" "Installation stopped. $2" >&2; exit 1; }
+usage() {
+  say '用法  ./install.sh bridge|relay|all [--version vX.Y.Z] [--check] [--lang zh|en]' \
+      'Usage  ./install.sh bridge|relay|all [--version vX.Y.Z] [--check] [--lang zh|en]'
+  say '  --check    只验证下载、依赖和服务状态' \
+      '  --check    Verify downloads, dependencies and services without installing.'
+  say '  --lang     指定安装和配对语言，默认使用系统语言' \
+      '  --lang     Select the installer and pairing language. Defaults to the system locale.'
+}
+bad_args() { usage >&2; exit 2; }
 version=latest
+target=
 check=0
+help=0
+explicit_lang=0
 while (($#)); do
   case $1 in
-    --version) version=${2:?请指定版本}; shift 2 ;;
+    bridge|relay|all) [[ -z $target ]] || bad_args; target=$1; shift ;;
+    --version) (( $# >= 2 )) || bad_args; version=$2; shift 2 ;;
+    --lang|--lang=*)
+      (( !explicit_lang )) || bad_args
+      if [[ $1 == --lang ]]; then (( $# >= 2 )) || bad_args; value=$2; shift 2
+      else value=${1#*=}; shift; fi
+      [[ $value == zh || $value == en ]] || bad_args
+      lang=$value
+      explicit_lang=1 ;;
     --check) check=1; shift ;;
-    *) usage >&2; exit 2 ;;
+    -h|--help) help=1; shift ;;
+    *) bad_args ;;
   esac
 done
-[[ $version == latest || $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die '版本应为 vX.Y.Z'
-[[ $(uname -sm) == 'Linux x86_64' ]] || die '当前支持 Linux x86-64'
-for tool in curl python3 cmp sha256sum ldd systemctl install timeout; do
-  command -v "$tool" >/dev/null || die "缺少 $tool"
+if (( help )); then usage; exit 0; fi
+case $target in
+  bridge|relay) kinds=("$target") ;;
+  all) kinds=(bridge relay) ;;
+  *) bad_args ;;
+esac
+[[ $version == latest || $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die '版本应为 vX.Y.Z' 'Expected a version like vX.Y.Z.'
+[[ $(uname -sm) == 'Linux x86_64' ]] || die '当前支持 Linux x86-64' 'Linux x86-64 is required.'
+for tool in curl python3 cmp sha256sum ldd systemctl install timeout ln; do
+  command -v "$tool" >/dev/null || die "缺少 $tool" "Missing $tool."
 done
 tmp=$(mktemp -d /tmp/docklet-install.XXXXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 cd "$tmp"
 fetch() {
-  curl -q -fsSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 12 --max-time 180 -o "$2" "$1"
+  curl -q -fsSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 12 --max-time 180 -o "$2" "$1" ||
+    die "下载 $2 失败" "Could not download $2."
 }
 api=https://api.github.com/repos/DDGRCF/docklet/releases
 if [[ $version == latest ]]; then fetch "$api/latest" release.json
 else fetch "$api/tags/$version" release.json; fi
-python3 - "$version" "${kinds[@]}" <<'PY'
+python3 - "$lang" "$version" "${kinds[@]}" <<'PY'
 import json,re,sys
-r=json.load(open("release.json"))
-tag=r["tag_name"]
-if r["draft"] or not re.fullmatch(r"v\d+\.\d+\.\d+",tag) or sys.argv[1] not in ("latest",tag):
-    sys.exit("版本信息不符")
-assets={a["name"]:a.get("digest") for a in r["assets"]}
-for kind in sys.argv[2:]:
+zh = sys.argv[1] == "zh"
+try:
+    r=json.load(open("release.json"))
+    tag=r["tag_name"]
+    assets={a["name"]:a.get("digest") for a in r["assets"]}
+    if r["draft"] or not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+",tag) or sys.argv[2] not in ("latest",tag):
+        raise ValueError()
+except (KeyError, TypeError, ValueError, AttributeError):
+    sys.exit("版本信息不符" if zh else "Invalid or mismatched release metadata.")
+for kind in sys.argv[3:]:
     name=f"docklet-{kind}-linux-x86_64"
     digest=assets.get(name) or ""
-    if not re.fullmatch("sha256:[0-9a-f]{64}",digest):
-        sys.exit("缺少 GitHub 文件摘要 "+name)
+    if not isinstance(digest,str) or not re.fullmatch("sha256:[0-9a-f]{64}",digest):
+        sys.exit(("缺少 GitHub 文件摘要 " if zh else "Missing GitHub digest for ")+name)
     with open(name+".expected","w") as f:
         print(digest[7:]+"  "+name,file=f)
 with open("version","w") as f:
@@ -57,12 +87,13 @@ echo "Docklet $version"
 for kind in "${kinds[@]}"; do
   file=docklet-$kind-linux-x86_64
   fetch "$base/$file.sha256" "$file.sha256"
-  cmp "$file.expected" "$file.sha256" || die "$file 摘要文件不符"
+  cmp -s "$file.expected" "$file.sha256" || die "$file 摘要文件不符" "Digest file mismatch for $file."
   fetch "$base/$file" "$file"
-  sha256sum -c "$file.expected"
+  sha256sum --status -c "$file.expected" || die "$file 校验失败" "Checksum mismatch for $file."
+  say "  已校验  $file" "  Verified  $file"
   if ! LC_ALL=C ldd "./$file" >libs 2>&1 || grep -q 'not found' libs; then
     grep 'not found' libs >&2 || true
-    die "$kind 运行库不兼容，请检查 glibc 和投屏依赖"
+    die "$kind 运行库不兼容，请检查 glibc 和投屏依赖" "$kind needs compatible glibc and desktop preview libraries."
   fi
 done
 cat >docklet-bridge.service <<'UNIT'
@@ -125,22 +156,22 @@ pending=()
 for kind in "${kinds[@]}"; do
   paths "$kind"
   echo "$kind → $exe ($conf)"
-  if [[ $kind == bridge && $EUID == 0 ]]; then die 'Bridge 请用普通用户安装，勿用 sudo 启动整个脚本'; fi
-  state=$("${ctl[@]}" show -p LoadState --value "$unit") || die "无法连接 $kind 的 systemd 管理器"
+  if [[ $kind == bridge && $EUID == 0 ]]; then die 'Bridge 请用普通用户安装，勿用 sudo 启动整个脚本' 'Run the Bridge installer as a regular user. Do not run the whole script with sudo.'; fi
+  state=$("${ctl[@]}" show -p LoadState --value "$unit") || die "无法连接 $kind 的 systemd 管理器" "Cannot connect to the systemd manager for $kind."
   if [[ $state != not-found || -e $exe || -L $exe || -e $dest || -L $dest ]]; then
     if [[ -f $exe ]] && cmp -s "$exe" "docklet-$kind-linux-x86_64" && "${ctl[@]}" is-active --quiet "$unit"; then
-      echo "$kind 同版本已运行，保留现状"
+      say "$kind 同版本已运行，保留现状" "$kind is already running this version. Nothing changed."
       continue
     fi
-    die "$kind 已存在或未正常运行，保留原安装，请单独检查或升级"
+    die "$kind 已存在或未正常运行，保留原安装，请单独检查或升级" "$kind already exists or is not running. Check or upgrade the existing installation separately."
   fi
   if [[ $kind == relay ]]; then
-    if (( EUID )); then command -v sudo >/dev/null || die 'Relay 需要 sudo'; fi
-    python3 -c 'import socket; socket.socket().bind(("127.0.0.1",8080))' || die '本机端口 8080 不可用'
+    if (( EUID )); then command -v sudo >/dev/null || die 'Relay 需要 sudo' 'Relay requires sudo.'; fi
+    python3 -c 'import socket; socket.socket().bind(("127.0.0.1",8080))' || die '本机端口 8080 不可用' 'Local port 8080 is unavailable.'
   fi
   pending+=("$kind")
 done
-if (( check )); then echo '检查通过，未安装或修改服务'; exit 0; fi
+if (( check )); then say '检查通过，未安装或修改服务' 'Checks passed. Services unchanged.'; exit 0; fi
 if [[ " ${pending[*]} " == *' relay '* ]] && (( EUID )); then sudo -v; fi
 for kind in "${pending[@]}"; do
   paths "$kind"
@@ -155,17 +186,13 @@ for kind in "${pending[@]}"; do
   "${admin[@]}" install -m"$mode" "docklet-$kind-linux-x86_64" "$exe"
   if [[ $kind == bridge ]]; then
     mkdir -p "$HOME/.local/bin"
-    if [[ ! -e $HOME/.local/bin/docklet && ! -L $HOME/.local/bin/docklet ]]; then
-      cat >docklet <<'CLIENT'
-#!/usr/bin/env bash
-set -eu
-binary="$HOME/.local/lib/docklet/docklet-bridge"
-case ${1:-} in
-  setup) exec "$binary" "$@" ;;
-  *) exec "$binary" ctl --json "$@" ;;
-esac
-CLIENT
-      install -m700 docklet "$HOME/.local/bin/docklet"
+    # 不覆盖已有命令、失效链接或目录，创建时也不跟随同名目标。
+    cli=$HOME/.local/bin/docklet
+    if [[ -e "$cli" || -L "$cli" ]]; then
+      say "已保留 $cli，请使用 $exe" "Existing $cli kept. Use $exe."
+    else
+      ln -sT -- "$exe" "$cli" ||
+        die "无法创建 $cli，请检查同名文件" "Cannot create $cli. Check for a naming conflict."
     fi
   fi
   "${admin[@]}" install -m644 "$unit" "$dest"
@@ -183,18 +210,22 @@ CLIENT
     fi
     sleep 1
   done
-  (( healthy )) || die "请检查 $unit 和 $conf，安装文件已保留"
-  echo "$kind 安装完成，服务运行中"
+  (( healthy )) || die "请检查 $unit 和 $conf，安装文件已保留" "Check $unit and $conf. The installed files were kept."
+  say "$kind 安装完成，服务运行中" "$kind installed and running."
 done
 if [[ " ${pending[*]} " == *' bridge '* ]]; then
-  echo '请用手机登录 Docklet。稍后配对可在自己的电脑终端运行 ~/.local/lib/docklet/docklet-bridge setup，勿向他人或 AI 发送二维码。'
+  say '请在手机登录 Docklet。稍后配对可在本机终端运行以下命令。请勿向他人或 AI 发送二维码。' \
+      'Sign in to Docklet on your phone. To pair later, run this command in a local terminal. Keep the QR code private.'
+  echo '  ~/.local/lib/docklet/docklet-bridge setup'
   if [[ -t 0 && -t 1 && "${kinds[*]}" == bridge ]]; then
-    read -r -p '现在扫码登录并配对？[Y/n] ' answer || answer=n
+    prompt=$(say '现在扫码登录并配对？' 'Scan the QR code to pair now?')
+    read -r -p "$prompt [Y/n] " answer || answer=n
     case $answer in
-      ''|y|Y) "$HOME/.local/lib/docklet/docklet-bridge" setup ;;
+      ''|y|Y) "$HOME/.local/lib/docklet/docklet-bridge" setup --lang "$lang" ;;
     esac
   fi
 fi
 if [[ " ${kinds[*]} " == *' relay '* ]]; then
-  echo 'Relay 首次安装默认仅监听回环地址。自建中继需配置 HTTPS 和账号认证。'
+  say 'Relay 首次安装默认仅监听回环地址。自建中继需配置 HTTPS 和账号认证。' \
+      'Relay listens on loopback by default. Configure HTTPS and authentication for a self-hosted relay.'
 fi

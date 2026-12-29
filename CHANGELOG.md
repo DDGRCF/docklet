@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+- v0.4.4 的 Linux 安装和配对支持中英文。初次运行 docklet setup，追加手机运行 docklet device pair。
 - 破坏性变更：v0.3.84 的 Android、Bridge 和 Relay 需配套升级。Linux 安装脚本使用 Docklet 文件名和服务名，支持用 `docklet setup` 扫码配对。
 - Android、iOS、Server 和 Avatar 子模块统一使用 docklet 仓库前缀，主仓 Release 汇总安装程序、协议版本和摘要。
 - 新增 Linux 一键安装脚本和 AI 安装说明，从 Docklet 统一发布页下载并校验 Bridge 和 Relay。
